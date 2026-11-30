@@ -1,0 +1,9 @@
+# Angie, A to Z
+
+A little alphabet book for Angie, built to be read on her phone.
+
+- `npm run dev` to work on it, `npm run build` to produce the static site in `dist/`.
+- All words, songs, the letter and backgrounds live in `src/content.ts`.
+- Photos and clips go in `public/media/` and are referenced as `media/name.jpg`.
+- Set `DRAFT = false` in `src/content.ts` before Angie sees it.
+- On her phone: open the link, then Share > Add to Home Screen to keep it as an app.

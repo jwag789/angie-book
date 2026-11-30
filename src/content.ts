@@ -1,0 +1,164 @@
+/* ---------- Everything you edit lives in this file ---------- */
+
+// true shows the dashed placeholders and "maybe" tags. Set to false before Angie sees it.
+export const DRAFT = true;
+
+// Reunion date for the countdown on the Z page, as "YYYY-MM-DD". null hides the countdown.
+export const REUNION: string | null = null;
+
+// S page. youtube is the video id (the part after "v=" in the link).
+// start: how many seconds in the song should begin.
+// parts: play only these stretches, in order, with a short fade between them.
+//   { from: 0, to: 20 } plays 0:00 to 0:20. Leave "to" off to play to the end.
+export interface Song {
+  title: string; artist: string; note: string; youtube: string;
+  start?: number;
+  parts?: { from: number; to?: number }[];
+}
+export const SONGS: Song[] = [
+  { title: "Dearly Beloved", artist: "Yoko Shimomura · Kingdom Hearts", note: "Our first dance", youtube: "MU4OhuoKNJc" },
+  {
+    title: "Young and Beautiful", artist: "Lana Del Rey", note: "Playing when I proposed", youtube: "o_1aF54DO60",
+    parts: [{ from: 49, to: 82 }], // the chorus, starting where Justin wants it to come in
+  },
+  {
+    title: "The Weight", artist: "Dustin Kensrue · acoustic", note: "How I first described love to you", youtube: "QwWcpEKVzcI",
+    // His spoken verse first, then the chorus. 45 seconds of playing time in all.
+    parts: [{ from: 0, to: 9 }, { from: 75, to: 111 }],
+  },
+];
+
+// L page. One joke per line.
+export const JOKES: string[] = [];
+
+// Y page. One string per paragraph.
+export const LETTER: string[] = [];
+
+// V page. Each person gets a short looping clip (4 to 5 s, muted) and a still shown
+// while it loads. Put the files in public/media/ and reference them as "media/name.mp4".
+// Leave both empty to show the letter avatar.
+export const CALL = {
+  her: { name: "Angie", place: "Colombia", video: "media/call-angie.mp4", poster: "media/call-angie-3.jpg" },
+  him: { name: "Justin", place: "New York", video: "media/call-justin.mp4", poster: "media/call-justin-3.jpg" },
+  // What she sees when she taps "turn camera around". Remove this line to hide the button.
+  kids: { name: "Noah & Jackie", video: "media/call-kids.mp4", poster: "media/call-kids.jpg" },
+};
+
+// O page. sound: crunch and "nom-a-nom" on every bite.
+// nomClip: a recording to play for "nom-a-nom" (for example the baby saying it), as
+// "media/nom.m4a" in public/media/. Empty uses the phone's own voice, pitched up.
+export const OBLEAS = { sound: true, nomClip: "" };
+
+export type Mark = "ink" | "ruby" | "emerald" | "gold" | "rose" | "kingdom";
+
+export interface Bg {
+  image?: string;     // photo url, or a file in public/media/
+  video?: string;     // short muted loop; use on two or three pages at most
+  poster?: string;    // still shown before the clip plays
+  position?: string;  // which part of the photo to keep in frame, e.g. "center 30%"
+  credit?: string;
+  creditUrl?: string;
+  todo?: string;      // a background still to find; shows as a draft note
+}
+
+export interface PageData {
+  l: string;
+  word: string;
+  mark: Mark;                 // the letter's ink on paper pages
+  caption?: string;            // wrap letters in *stars* to make them stand out, like "the *B*inc"
+  note?: string;              // a longer personal note, shown under the caption. "" means none, on purpose.
+  also?: [string, string];
+  maybe?: boolean;
+  feature?: "gem-emerald" | "gem-ruby" | "kingdom" | "cross" | "obleas" | "songs" | "call" | "map" | "jokes" | "letter" | "zero";
+  bg?: Bg;
+  // A picture at the top of a paper page. position picks which part stays in frame.
+  // whole: show the entire picture instead of cropping it to fill the space.
+  // nudge: slide the picture sideways, as a share of its width ("-11%" moves it left).
+  art?: { image: string; alt: string; position?: string; whole?: boolean; nudge?: string; tuck?: string; height?: string };
+  // height: make the picture taller than usual, e.g. "60vh" (60% of the screen). The sides get cropped to fit.
+  // tuck: how far the letter steps up into the picture ("-1rem" is a little, "-3.4rem" is the usual).
+}
+
+const unsplash = (id: string, w = 1400) =>
+  `https://images.unsplash.com/${id}?w=${w}&q=72&auto=format&fit=crop`;
+
+export const PAGES: PageData[] = [
+  {
+    l: "A", word: "Angie", mark: "ruby", caption: "It all starts with you.",
+    note: "Angelica Maria. You have been the best gift of my entire life. Thank you for being such a special wife, mother to our children, and best friend.",
+    art: { image: "media/selfie-date-night.jpg", alt: "A cartoon of Angie and Justin taking a date-night selfie, Angie smiling and Justin kissing her cheek while she shows off her ruby ring", position: "center" },
+  },
+  {
+    l: "B", word: "Brooklyn", mark: "ink", caption: "From the *B*inc, to our family home",
+    note: "Little did I know, when I was an Upper East Side boy, dating a Brooklyn girl, that we would soon end up married and starting our family here. From Dumbo dates to Chino walks, this city will always be special to us.",
+    bg: {
+      image: unsplash("photo-1476837754190-8036496cea40"), position: "center 30%",
+      credit: "Francesca Saraco / Unsplash", creditUrl: "https://unsplash.com/photos/fC9ydjoOOHA",
+    },
+  },
+  {
+    l: "C", word: "Cappuccino", mark: "gold", caption: "Our first baby",
+    note: "Thank you for bringing this sweet boy into our family. Cappuccino was with you before any of us. This honey loves pup cups and hates skateboards, and we love him!",
+    art: { image: "media/cappuccino.webp", alt: "Cappuccino the cream mini goldendoodle hugging a pup cup, whipped cream on his nose, glaring at a skateboard", whole: true, nudge: "-4%" },
+  },
+  { l: "D", word: "Dios", mark: "gold", feature: "cross", caption: "The foundation under all of it." },
+  { l: "E", word: "Emeralds", mark: "emerald", caption: "Colombia's gem, and the ring coming this Christmas.", feature: "gem-emerald" },
+  { l: "F", word: "Flamingo Point", mark: "rose", caption: "Our month in Miami this year.", 
+    bg: {
+      image: "https://upload.wikimedia.org/wikipedia/commons/2/2e/Flamingo_South_Beach_apartments.jpg", position: "center",
+      credit: "Christopher Todd / Wikimedia Commons", creditUrl: "https://commons.wikimedia.org/wiki/File:Flamingo_South_Beach_apartments.jpg",
+    },
+  },
+  { l: "G", word: "Growing old", mark: "emerald", caption: "With you, for the long run.", maybe: true },
+  {
+    l: "H", word: "Honey", mark: "gold", caption: "What we always call each other.",
+    art: { image: "media/honey-bears.webp", alt: "Two bears on a candlelit date, noses touching, stuck together with honey, while a grumpy bee waiter brings the bill", position: "center 100%" },
+  },
+  {
+    l: "I", word: "I do", mark: "ruby", caption: "And I choose you every day", note: "",
+    art: { image: "media/wedding-2.jpg", alt: "A cartoon of Angie and Justin on their wedding day at the hacienda, holding hands and laughing as Justin is about to break the glass, with the pastor smiling behind them", position: "center", tuck: "-0.9rem", height: "60vh" },
+  },
+  {
+    l: "J", word: "Jackie", mark: "rose", caption: "Our daughter.",
+    art: { image: "media/jackie-2.jpg", alt: "A cartoon of baby Jackie in a pink outfit with a little ponytail and bow, sitting on the rug clapping and laughing", position: "center", height: "67vh" },
+  },
+  { l: "K", word: "Kingdom", mark: "kingdom", feature: "kingdom", caption: "Everything I build carries this name, and all of it is for you and the kids." },
+  { l: "L", word: "Laughing", mark: "rose", caption: "Our jokes, with no explanations.", maybe: true, feature: "jokes" },
+  { l: "M", word: "Miami", mark: "rose", caption: "Where we first said I love you, and hopefully home soon.", 
+    bg: {
+      image: unsplash("photo-1521245585918-35fd32bf376f"), position: "center",
+      credit: "Guzmán Barquín / Unsplash", creditUrl: "https://unsplash.com/photos/C9XgrB8hqBI",
+    },
+  },
+  {
+    l: "N", word: "Noah", mark: "emerald", caption: "Our son.",
+    art: { image: "media/noah-3.jpg", alt: "A cartoon of Noah, a curly-haired toddler in a fire truck shirt, sprinting through the living room with his arms out and a huge smile while Mama and Papa chase him", position: "center", height: "67vh" },
+  },
+  { l: "O", word: "Obleas", mark: "gold", feature: "obleas", caption: "The dessert we shared in Colombia." },
+  { l: "P", word: "Paris", mark: "ink", caption: "For next year's birthday. A promise, in writing.", also: ["Promise", "the other P"], 
+    bg: {
+      image: unsplash("photo-1549144511-f099e773c147"), position: "center",
+      credit: "cyril mzn / Unsplash", creditUrl: "https://unsplash.com/photos/WSvth_lwCi0",
+    },
+  },
+  { l: "Q", word: "Queen", mark: "gold", caption: "Every kingdom has one.", maybe: true },
+  { l: "R", word: "Ruby", mark: "ruby", caption: "Your birthstone, and the ring I proposed with.", feature: "gem-ruby" },
+  { l: "S", word: "Songs", mark: "emerald", caption: "Our first dance, and the ones we keep coming back to.", feature: "songs" },
+  { l: "T", word: "Three Little Words", mark: "rose", caption: "The kids' channel we play for Noah, always stuck in our heads. My three little words for you: I love you." },
+  { l: "U", word: "Usaquén", mark: "emerald", caption: "Where we had all our dates on this last stay in Colombia.", 
+    bg: {
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Bogot%C3%A1_iglesia_de_Usaqu%C3%A9n.JPG/1920px-Bogot%C3%A1_iglesia_de_Usaqu%C3%A9n.JPG", position: "center",
+      credit: "Felipe Restrepo Acosta, CC BY-SA 4.0", creditUrl: "https://commons.wikimedia.org/wiki/File:Bogot%C3%A1_iglesia_de_Usaqu%C3%A9n.JPG",
+    },
+  },
+  { l: "V", word: "Video calls", mark: "rose", note: "", feature: "call" },
+  { l: "W", word: "Wagner Cove", mark: "emerald", caption: "The corner of Central Park where I proposed. Now there are two little Wagners.", 
+    bg: {
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Compositional_Study_of_Wagner_Cove.jpg/1920px-Compositional_Study_of_Wagner_Cove.jpg", position: "77% center",
+      credit: "SavidgeMichael, CC BY 4.0", creditUrl: "https://commons.wikimedia.org/wiki/File:Compositional_Study_of_Wagner_Cove.jpg",
+    },
+  },
+  { l: "X", word: "X marks the spot", mark: "ink", caption: "Every place that's ours.", maybe: true, feature: "map" },
+  { l: "Y", word: "You", mark: "ruby", feature: "letter" },
+  { l: "Z", word: "Zero", mark: "gold", caption: "The kilometers between us, soon.", feature: "zero" },
+];

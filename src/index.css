@@ -1,0 +1,420 @@
+:root{
+  /* One paper book. Off-white sheet on every page, large Bodoni letterforms,
+     a few accent inks. Place pages can carry a photo or a short muted loop
+     with a dark fade behind the text. */
+  --paper:#fdfcfa;
+  --paper-edge:#f5f3ef;
+  --ink:#1d1b18;
+  --ink-soft:#5a544a;
+  --ivory:#fbf8f2;
+  --ruby:#9e1b32;
+  --emerald:#0f5c45;
+  --gold:#a8761a;
+  --rose:#b4546f;
+  --kingdom:#2351e6; /* the Kingdom Web Builders blue */
+  --display:"Bodoni Moda","Bodoni 72",Didot,"Times New Roman",serif;
+  --body:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+  /* Fine tooth, plus larger soft clouds like pressed cotton paper. */
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .29 0 0 0 0 .27 0 0 0 .5 -.15'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --fiber:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='600'%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.02 .035' numOctaves='4' seed='9' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .52 0 0 0 0 .47 0 0 0 .22 -.07'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)'/%3E%3C/svg%3E");
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{height:100%;-webkit-text-size-adjust:100%}
+body,#root{height:100%;overflow:hidden;margin:0;color:var(--ink);font-family:var(--body);font-size:1.0625rem;line-height:1.5;
+  background:var(--grain),var(--fiber),radial-gradient(130% 100% at 50% 40%,var(--paper) 60%,var(--paper-edge) 100%);background-color:var(--paper)}
+h1,h2,p,ol,ul{margin:0}
+ol,ul{padding:0;list-style:none}
+a{color:inherit}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+#book{height:100%;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
+#book::-webkit-scrollbar{display:none}
+.page{position:relative;flex:0 0 100%;min-width:0;height:100%;overflow:hidden;scroll-snap-align:start;scroll-snap-stop:always}
+/* No z-index here on purpose: it would wall pictures off from the paper and stop them blending into it. */
+.scroll{position:absolute;inset:0;overflow-y:auto}
+.inner{width:100%;max-width:42rem;min-height:100%;margin:0 auto;padding:2.5rem 1.5rem 6rem;display:flex;flex-direction:column;justify-content:center;gap:1.1rem}
+
+/* Photo and video backgrounds */
+.bg{position:absolute;inset:0;background:#1a1916}
+.bg img,.bg video{width:100%;height:100%;object-fit:cover;display:block}
+.bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,11,10,.28) 0%,rgba(12,11,10,.08) 30%,rgba(12,11,10,.55) 62%,rgba(12,11,10,.86) 100%)}
+.has-bg{color:var(--ivory)}
+.has-bg .inner{justify-content:flex-end}
+.has-bg .glyph{color:var(--ivory);text-shadow:0 2px 30px rgba(0,0,0,.35)}
+.has-bg .caption,.has-bg .word{text-shadow:0 1px 14px rgba(0,0,0,.45)}
+.credit{position:absolute;top:.75rem;right:.9rem;z-index:2;font-size:.625rem;letter-spacing:.08em;color:var(--ivory);opacity:.7;text-decoration:none}
+
+/* Cover */
+.cover .for{font-size:.8125rem;letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:var(--ink-soft)}
+.cover h1{font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(5rem,27vw,11rem);line-height:.9;letter-spacing:-.02em;color:var(--ruby);text-wrap:balance}
+.cover .sub{font-family:var(--display);font-size:clamp(1.5rem,6vw,2.25rem);line-height:1.1}
+.cover .rule{width:3rem;height:1px;background:var(--ink);opacity:.35;margin:.4rem 0}
+.index{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:.4rem;margin-top:.5rem}
+.index a{aspect-ratio:1;display:grid;place-items:center;color:var(--mark);font-family:var(--display);font-weight:600;font-size:clamp(1.35rem,6vw,2rem);line-height:1;text-decoration:none;border-radius:.15rem;box-shadow:inset 0 0 0 1px rgba(29,27,24,.14);background:rgba(255,255,255,.55)}
+.index a:hover{background:rgba(255,255,255,.75)}
+.hint{font-size:.875rem;color:var(--ink-soft)}
+
+/* Letter pages */
+.glyph-row{display:flex;align-items:flex-end;gap:1.25rem}
+.glyph{font-family:var(--display);font-weight:600;font-size:clamp(11rem,58vw,21rem);line-height:.8;color:var(--mark);margin-left:-.04em;padding-bottom:.06em}
+.word-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:.4rem .75rem}
+.word{font-family:var(--display);font-style:italic;font-weight:500;font-size:clamp(2.4rem,11vw,4rem);line-height:1;letter-spacing:-.01em;text-wrap:balance}
+.maybe{font-size:.6875rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;border:1.5px dashed currentColor;border-radius:99px;padding:.15rem .6rem;opacity:.75}
+.also{font-family:var(--display);font-style:italic;font-size:1.25rem;line-height:1.3}
+.also b{font-family:var(--body);font-style:normal;font-weight:600;font-size:.6875rem;letter-spacing:.16em;text-transform:uppercase;margin-right:.5rem;vertical-align:.12em;color:var(--mark)}
+.has-bg .also b{color:inherit}
+.caption{font-size:1.125rem;max-width:32ch}
+.draft{border:1.5px dashed currentColor;border-radius:.4rem;padding:.7rem .85rem;font-size:.8125rem;line-height:1.4;opacity:.62;max-width:34ch}
+
+/* S: songs */
+.songs{display:flex;flex-direction:column;gap:.5rem;max-width:26rem}
+.song{display:flex;align-items:center;gap:.85rem;padding:.6rem .75rem;box-shadow:inset 0 0 0 1px rgba(29,27,24,.22);border-radius:99px;background:rgba(255,255,255,.4)}
+.play{flex:none;width:2.5rem;height:2.5rem;border:0;padding:0;cursor:pointer;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--paper);text-decoration:none}
+.play svg{width:.9rem;height:.9rem;margin-left:.12rem}
+.play.off{opacity:.3;cursor:default}
+.song .t{font-weight:600;line-height:1.2}
+.song .a{font-size:.8125rem;color:var(--ink-soft)}
+.embed{width:100%;border:0;border-radius:.75rem;display:block}
+.embed.yt{aspect-ratio:16/9;height:auto}
+.embed.sp{height:152px}
+
+/* V: video call */
+.phone{width:min(15rem,74%);aspect-ratio:9/18;border-radius:2.2rem;padding:.45rem;background:#1d1c1a;box-shadow:0 18px 40px -18px rgba(29,27,24,.55),0 0 0 1px rgba(29,27,24,.4)}
+.screen{position:relative;height:100%;border-radius:1.8rem;overflow:hidden;background:linear-gradient(165deg,#3b5d50,#1c2e27 75%);color:var(--ivory)}
+.screen>video,.screen>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.screen::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),transparent 22%,transparent 70%,rgba(0,0,0,.45));pointer-events:none}
+.who{position:absolute;inset:0;display:grid;place-items:center}
+.avatar{width:5.5rem;height:5.5rem;border-radius:50%;display:grid;place-items:center;background:var(--paper);color:var(--ruby);font-family:var(--display);font-style:italic;font-size:3rem;line-height:1;box-shadow:0 0 0 0 rgba(251,250,248,.45);animation:ring 2.4s ease-out infinite}
+@keyframes ring{to{box-shadow:0 0 0 1.6rem rgba(251,250,248,0)}}
+.calltop{position:absolute;z-index:1;top:.9rem;left:0;right:0;text-align:center;font-size:.8125rem;line-height:1.3;text-shadow:0 1px 6px rgba(0,0,0,.4)}
+.calltop b{display:block;font-size:1rem}
+.calltop .timer{font-variant-numeric:tabular-nums;opacity:.85}
+.place{position:absolute;z-index:1;left:.8rem;bottom:4.1rem;font-size:.6875rem;letter-spacing:.12em;text-transform:uppercase;opacity:.9;text-shadow:0 1px 6px rgba(0,0,0,.5)}
+.pip{position:absolute;z-index:1;right:.6rem;bottom:4rem;width:3.6rem;aspect-ratio:3/4;border-radius:.7rem;overflow:hidden;background:#2a2926;box-shadow:0 0 0 1px rgba(251,248,242,.35),0 6px 14px rgba(0,0,0,.35);display:grid;place-items:center;font-family:var(--display);font-style:italic;font-size:1.6rem;color:var(--paper)}
+.pip video,.pip img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.pip small{position:absolute;bottom:.25rem;left:0;right:0;text-align:center;font-family:var(--body);font-style:normal;font-size:.5rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ivory);text-shadow:0 1px 4px rgba(0,0,0,.7)}
+.controls{position:absolute;z-index:1;left:0;right:0;bottom:.8rem;display:flex;justify-content:center;gap:.6rem}
+.controls i{width:2.2rem;height:2.2rem;border-radius:50%;background:rgba(251,248,242,.22);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.controls i.end{background:#d9475f}
+
+/* X: map */
+.map{width:100%;max-width:22rem;height:auto;display:block}
+.map text{font-family:var(--body);font-size:11px;font-weight:600;fill:var(--ink)}
+.map .soon{font-family:var(--display);font-style:italic;font-weight:500;font-size:11px}
+
+/* L: jokes */
+.jokes{display:flex;flex-direction:column;gap:.4rem;font-family:var(--display);font-style:italic;font-size:1.3rem;line-height:1.3}
+
+/* Y: the letter */
+.letter{display:flex;flex-direction:column;gap:1rem;max-width:34rem}
+.letter .salute{font-family:var(--display);font-style:italic;font-size:1.75rem;line-height:1.1}
+.letter p{font-size:1.125rem;line-height:1.7}
+.letter .sign{font-family:var(--display);font-style:italic;font-size:1.5rem;line-height:1.25;margin-top:.5rem}
+
+/* Z: zero */
+.zero{font-family:var(--display);font-weight:500;font-size:clamp(7rem,40vw,13rem);line-height:.85;display:flex;align-items:baseline;gap:.6rem}
+.zero span{font-family:var(--body);font-size:1rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
+.count{font-size:1rem;font-variant-numeric:tabular-nums;font-weight:600}
+.signoff{font-family:var(--display);font-style:italic;font-size:1.6rem;line-height:1.25;margin-top:1rem}
+
+/* Back / where / Next */
+.bar{position:fixed;left:0;right:0;bottom:calc(.9rem + env(safe-area-inset-bottom));z-index:5;display:flex;justify-content:center;align-items:center;gap:.5rem;pointer-events:none}
+.bar button{pointer-events:auto;font:inherit;border:0;cursor:pointer;height:2.75rem;border-radius:99px;background:rgba(251,250,248,.9);color:var(--ink);box-shadow:0 0 0 1px rgba(29,27,24,.14),0 4px 14px -6px rgba(29,27,24,.35);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.bar .step{width:2.75rem;display:grid;place-items:center}
+.bar .step svg{width:.8rem;height:.8rem}
+.bar #where{min-width:7.5rem;padding:0 1rem;font-size:.8125rem;font-weight:600;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.bar button:disabled{opacity:.4;cursor:default}
+.bar button:focus-visible{outline:2px solid var(--ruby);outline-offset:2px}
+@media (min-width:48rem){.inner{padding-left:2rem;padding-right:2rem}}
+@media (prefers-reduced-motion:reduce){.avatar{animation:none}}
+
+/* Longer personal note under the caption */
+.note{font-size:1rem;line-height:1.65;max-width:36ch;color:var(--ink-soft)}
+.has-bg .note{color:inherit;opacity:.9}
+.songs li{display:flex;flex-direction:column;gap:.5rem}
+
+/* Each page sets itself as it arrives: the letter first, then the words. */
+@media (prefers-reduced-motion:no-preference){
+  .inner>*{opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .9s cubic-bezier(.2,.7,.2,1)}
+  .active .inner>*{opacity:1;transform:none}
+  .active .inner>*:nth-child(2){transition-delay:.12s}
+  .active .inner>*:nth-child(3){transition-delay:.22s}
+  .active .inner>*:nth-child(4){transition-delay:.32s}
+  .active .inner>*:nth-child(n+5){transition-delay:.42s}
+  /* Photos drift very slowly while you read. */
+  .bg img,.bg video{transform:scale(1.02);transition:transform 1.2s ease}
+  .active .bg img{animation:drift 26s ease-out forwards}
+  @keyframes drift{from{transform:scale(1.02)}to{transform:scale(1.12) translateY(-1.5%)}}
+}
+
+/* Photo pages: the letter sits lower and larger over the fade, like a title card. */
+.has-bg .inner{padding-bottom:6.5rem;gap:.8rem}
+.has-bg .glyph{font-size:clamp(12rem,62vw,22rem);mix-blend-mode:normal;opacity:.96}
+.has-bg .draft{opacity:.75}
+
+/* E: the stone is the picture, so the letter steps back and the words wait for it. */
+.gemfx{position:absolute;inset:0;width:100%;height:100%;display:block}
+.has-fx .bg::after{display:none}
+.has-fx .glyph{color:hsl(var(--fx-hue) 70% 93%);text-shadow:0 0 40px hsl(var(--fx-hue) 100% 55% / .6)}
+.has-fx .inner{gap:.7rem}
+@media (prefers-reduced-motion:no-preference){
+  .has-fx.active .inner>*{transition-delay:2.3s}
+  .has-fx.active .inner>*:nth-child(2){transition-delay:2.5s}
+  .has-fx.active .inner>*:nth-child(n+3){transition-delay:2.7s}
+}
+.has-fx .bg{background:hsl(var(--fx-hue) 85% 16%)}
+
+/* Phone on its side: the letter shrinks so the words still fit. */
+@media (orientation:landscape) and (max-height:520px){
+  .glyph,.has-bg .glyph{font-size:clamp(5rem,34vh,9rem)}
+  .inner{padding-top:1.25rem;padding-bottom:4.5rem;gap:.6rem}
+}
+
+/* K: the skyline and the heart are the picture; the letter sits beside the word. */
+.kscene{display:block;width:calc(100% + 3rem);max-width:none;margin:0 -1.5rem .5rem;height:auto;max-height:44vh;overflow:hidden}
+.has-art .inner{justify-content:flex-end;gap:.8rem}
+.has-art .glyph{font-size:clamp(6.5rem,32vw,10rem)}
+.k-rise{transform:translateY(0)}
+.k-beat{transform-origin:400px 385px}
+@media (prefers-reduced-motion:no-preference){
+  .has-art .inner>.kscene{opacity:1;transform:none;transition:none}
+  .k-city{opacity:0;transform:translateY(46px)}
+  .k-rise{transform:translateY(600px)}
+  .active .k-city{animation:k-build 1.5s cubic-bezier(.2,.7,.2,1) .15s forwards}
+  .active .k-rise{animation:k-rise 3.2s cubic-bezier(.16,.8,.24,1) 1.1s forwards}
+  .active .k-beat{animation:k-beat 2.6s ease-in-out 4.4s infinite}
+  .active .k-glow{animation:k-glow 2.6s ease-in-out 4.4s infinite}
+  .has-art.slow.active .inner>*:nth-child(n+2){transition-delay:2.6s}
+  .has-art.slow.active .inner>*:nth-child(n+3){transition-delay:2.8s}
+  .has-art.slow.active .inner>*:nth-child(n+4){transition-delay:3s}
+  @keyframes k-build{to{opacity:1;transform:none}}
+  @keyframes k-rise{to{transform:translateY(0)}}
+  @keyframes k-beat{0%,100%{transform:scale(1)}12%{transform:scale(1.045)}24%{transform:scale(1.005)}36%{transform:scale(1.03)}55%{transform:scale(1)}}
+  @keyframes k-glow{0%,100%{opacity:.75}12%,36%{opacity:1}}
+}
+
+/* O: the oblea game */
+.oblea-game{display:flex;flex-direction:column;align-items:center;margin-bottom:-.3rem}
+.oblea-stage{display:block;width:min(100%,21rem);height:auto;max-height:42vh;overflow:visible;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;outline-offset:6px}
+.oblea-count{font-family:var(--display);font-style:italic;font-size:1.05rem;color:var(--ink-soft);min-height:1.5em;text-align:center}
+.muncher{transition:transform .2s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
+.muncher.instant{transition:none}
+.chomp{animation:squash .13s ease-in-out 3}
+.mouth{transform-origin:0 22px}
+.chomp .mouth{animation:chew .13s ease-in-out 3}
+@keyframes squash{50%{transform:scale(1.07,.93)}}
+@keyframes chew{50%{transform:scaleY(.12)}}
+.nom{font-family:var(--display);font-style:italic;font-weight:800;font-size:34px;fill:var(--ruby);stroke:var(--paper);stroke-width:6px;paint-order:stroke;transform-box:fill-box;transform-origin:center;animation:nom .95s cubic-bezier(.2,1.6,.4,1) forwards;pointer-events:none}
+@keyframes nom{0%{transform:scale(.2);opacity:0}25%{transform:scale(1.15);opacity:1}40%{transform:scale(1)}80%{opacity:1}100%{transform:scale(1.05) translateY(-8px);opacity:0}}
+.crumbs circle{animation:crumb .7s ease-out forwards;pointer-events:none}
+@keyframes crumb{to{transform:translate(var(--dx),var(--dy));opacity:0}}
+.oblea-drop{animation:drop .6s cubic-bezier(.3,1.4,.5,1)}
+@keyframes drop{from{transform:translateY(-520px) rotate(-50deg)}}
+.tapme{color:var(--ruby);animation:wiggle 1.4s ease-in-out infinite;transform-origin:110px -140px;pointer-events:none}
+.tapme text{font-family:var(--display);font-style:italic;font-weight:600;font-size:26px;fill:currentColor}
+@keyframes wiggle{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg) translateY(3px)}}
+.has-art .inner>.oblea-game{opacity:1;transform:none;transition:none}
+
+/* A picture on a paper page. Multiply lets its own paper melt into ours, and the
+   mask feathers the edges so there is no visible rectangle. */
+.art{margin:0 -1.5rem -.2rem;aspect-ratio:1/1.02;max-height:48vh;align-self:stretch}
+.art img{display:block;width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply;
+  -webkit-mask-image:linear-gradient(to right,transparent,#000 8%,#000 92%,transparent),linear-gradient(to bottom,transparent,#000 7%,#000 86%,transparent);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(to right,transparent,#000 8%,#000 92%,transparent),linear-gradient(to bottom,transparent,#000 7%,#000 86%,transparent);
+  mask-composite:intersect}
+@media (prefers-reduced-motion:no-preference){
+  .has-art .inner>.art{transform:translateY(10px) scale(.96);transition:opacity .8s ease,transform 1s cubic-bezier(.2,1.3,.4,1)}
+  .has-art.active .inner>.art{transform:none}
+}
+.art.whole{aspect-ratio:3/4;max-height:46vh}
+.art.whole{display:flex;justify-content:center}
+.art.whole img{width:auto;height:100%}
+
+/* D: the house of letters on its golden stone */
+.dscene{display:block;width:100%;height:auto;max-height:50vh;overflow:visible;margin-bottom:.2rem}
+.d-block text{font-family:var(--display);font-weight:600;font-size:27px;fill:currentColor}
+.d-name{font-family:var(--display);font-weight:700;font-size:25px;letter-spacing:.42em;fill:#fffaf0}
+.d-light{opacity:.9}
+@media (prefers-reduced-motion:no-preference){
+  .has-art .inner>.dscene{opacity:1;transform:none;transition:none}
+  .d-stone{opacity:0;transform:translateY(26px)}
+  .d-block{opacity:0;transform:translateY(-300px)}
+  .d-light{opacity:0}
+  .active .d-stone{animation:d-set .9s cubic-bezier(.2,.8,.2,1) .15s forwards}
+  .active .d-block{animation:d-drop .55s cubic-bezier(.3,1.25,.5,1) calc(.9s + var(--o) * 55ms) forwards}
+  .active .d-light{animation:d-dawn 2.4s ease-out 2.6s forwards}
+  .active .d-rays{animation:d-turn 90s linear infinite}
+  @keyframes d-set{to{opacity:1;transform:none}}
+  @keyframes d-drop{0%{opacity:0;transform:translateY(-300px)}30%{opacity:1}100%{opacity:1;transform:none}}
+  @keyframes d-dawn{to{opacity:.9}}
+  @keyframes d-turn{to{transform:rotate(360deg)}}
+  .has-art.slow.active:has(.dscene) .inner>*:nth-child(n+2){transition-delay:3s}
+  .has-art.slow.active:has(.dscene) .inner>*:nth-child(n+3){transition-delay:3.2s}
+  .has-art.slow.active:has(.dscene) .inner>*:nth-child(n+4){transition-delay:3.4s}
+}
+
+/* S: a playlist in a music app */
+.pl-bg{background:linear-gradient(180deg,#8a2238 0%,#4a1522 26%,#1c1114 52%,#121212 74%)}
+.pl-bg::after{display:none}
+.has-player .inner{justify-content:flex-start;padding-top:max(2.2rem,env(safe-area-inset-top));gap:0}
+.has-player .inner>*{opacity:1;transform:none;transition:none}
+.pl{display:flex;flex-direction:column;font-family:var(--body)}
+.pl-cover{align-self:center;width:min(52vw,13rem,26vh);aspect-ratio:1;border-radius:.3rem;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:var(--grain),var(--paper);background-color:var(--paper);box-shadow:0 18px 40px -8px rgba(0,0,0,.6);margin-bottom:1.3rem}
+.pl-s{font-family:var(--display);font-weight:600;font-size:min(34vw,8.5rem,17vh);line-height:.85;color:var(--ruby)}
+.pl-tag{font-size:.58rem;font-weight:600;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-soft);margin-top:.5rem}
+.pl-title{font-family:var(--display);font-style:italic;font-weight:600;font-size:2.4rem;line-height:1;letter-spacing:-.01em}
+.pl-meta{font-size:.84rem;color:rgba(251,248,242,.72);margin-top:.5rem}
+.pl-meta b{color:var(--ivory);font-weight:600}
+.pl-caption{font-size:.84rem;color:rgba(251,248,242,.6);margin-top:.25rem;max-width:32ch}
+.pl-actions{display:flex;align-items:center;justify-content:space-between;margin:.9rem 0 .6rem}
+.pl-heart{width:1.5rem;height:1.5rem;color:#e8566f}
+.pl-play{width:3.4rem;height:3.4rem;border:0;border-radius:50%;background:var(--ivory);color:#121212;display:grid;place-items:center;cursor:pointer;box-shadow:0 8px 18px rgba(0,0,0,.4);transition:transform .15s}
+.pl-play:active{transform:scale(.94)}
+.pl-play svg{width:1.6rem;height:1.6rem}
+.pl-list{display:flex;flex-direction:column;gap:.1rem;margin:0 -.5rem}
+.pl-row{width:100%;display:flex;align-items:center;gap:.85rem;padding:.6rem .5rem;border:0;border-radius:.4rem;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.pl-row:active,.on .pl-row{background:rgba(255,255,255,.07)}
+.pl-n{flex:none;width:1.3rem;text-align:center;font-size:.95rem;color:rgba(251,248,242,.6);font-variant-numeric:tabular-nums}
+.pl-text{display:flex;flex-direction:column;min-width:0}
+.pl-song{font-size:1.02rem;font-weight:500;line-height:1.25}
+.on .pl-song{color:#ff8fa3}
+.pl-artist{font-size:.82rem;color:rgba(251,248,242,.62);line-height:1.35}
+.pl-note{font-family:var(--display);font-style:italic;font-size:.98rem;color:rgba(251,248,242,.9);line-height:1.3;margin-top:.15rem}
+.pl-eq{display:inline-flex;align-items:flex-end;gap:2px;height:.9rem}
+.pl-eq i{width:3px;background:#ff8fa3;border-radius:1px;animation:eq .9s ease-in-out infinite}
+.pl-eq i:nth-child(2){animation-delay:-.3s}
+.pl-eq i:nth-child(3){animation-delay:-.6s}
+@keyframes eq{0%,100%{height:25%}50%{height:100%}}
+/* The player that supplies the sound, kept out of sight. */
+.pl-hidden{position:absolute;left:0;bottom:0;width:1px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
+.pl-prog{display:flex;align-items:center;gap:.6rem;margin-top:.5rem}
+.pl-bar{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.18);overflow:hidden}
+.pl-bar i{display:block;height:100%;background:#ff8fa3;border-radius:2px;transition:width .2s linear}
+.pl-time{font-size:.7rem;color:rgba(251,248,242,.6);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pl-text{flex:1}
+.pl-eq.held i{animation-play-state:paused}
+.pl .draft{margin-top:1rem}
+@media (prefers-reduced-motion:reduce){.pl-eq i{animation:none;height:70%}}
+
+/* V: the phone leads the page */
+.has-art .phone{width:auto;height:min(54vh,31rem);align-self:center;margin-bottom:.2rem}
+.has-art .inner>.phone{opacity:1;transform:none;transition:none}
+
+/* ---- Centered layout: the letter and its words sit in the middle of the page ---- */
+.inner{align-items:center;text-align:center}
+.glyph{margin-left:0}
+.glyph-row,.word-row,.zero{justify-content:center}
+.index{align-self:stretch}
+.cover .rule{align-self:center}
+.letter,.pl{text-align:left;align-self:stretch}
+.letter .salute,.letter .sign{text-align:left}
+.note{max-width:34ch;font-size:1.02rem;line-height:1.6}
+.caption{font-family:var(--display);font-style:italic;font-size:1.3rem;line-height:1.3;max-width:26ch}
+.has-bg .note{opacity:.92;text-shadow:0 1px 12px rgba(0,0,0,.5)}
+
+/* Pages that open with a picture: the picture runs edge to edge from the top of the
+   page, and the letter steps up into its faded foot. */
+.has-art .inner{justify-content:center}
+.inner:has(>.art:not(.whole)){justify-content:flex-start;padding-top:0}
+.art{margin:0 -1.5rem;aspect-ratio:1/1.06;max-height:56vh}
+.art:not(.whole) img{-webkit-mask-image:linear-gradient(to bottom,#000 78%,transparent);-webkit-mask-composite:source-over;mask-image:linear-gradient(to bottom,#000 78%,transparent);mask-composite:add}
+.art:not(.whole)+.glyph-row{margin-top:-3.4rem;position:relative}
+.has-art .glyph{font-size:clamp(8rem,44vw,12.5rem)}
+
+/* A letter picked out inside a line, echoing the page's big initial. */
+.hl{font-style:normal;font-weight:700;font-size:1.5em;line-height:0;color:var(--mark);margin-right:.02em}
+.has-bg .hl{color:#f2cf7c;text-shadow:0 1px 10px rgba(0,0,0,.55)}
+
+/* Pictures stay put while a page arrives. Fading or sliding them in made the
+   paper-blend switch on a moment late, which showed as a small color shift. */
+.inner>.art,.has-art .inner>.art,.has-art.active .inner>.art{opacity:1;transform:none;transition:none}
+
+/* A whole picture (nothing cropped): as wide as the page, at its own shape. */
+.inner:has(>.art.whole){justify-content:flex-start;padding-top:.75rem}
+.art.whole{display:block;aspect-ratio:auto;max-height:none;margin:0 -1.1rem}
+.art.whole img{width:100%;height:auto;max-height:52vh;object-fit:contain;
+  -webkit-mask-image:none;mask-image:none}
+.art.whole+.glyph-row{margin-top:-1.2rem}
+
+/* Pictures no longer blend with the page: the ones on paper have real transparent
+   backgrounds, so nothing shifts while a page moves. */
+.art img{mix-blend-mode:normal}
+.art.whole img{max-height:43vh}
+.art.whole~.glyph-row .glyph{font-size:clamp(7rem,37vw,10.5rem)}
+.art.whole+.glyph-row{margin-top:-1.6rem}
+.has-art .inner{padding-bottom:5.2rem;gap:.7rem}
+
+/* D: the cross of light */
+.has-cross{--fx-hue:42}
+.has-cross .bg{background:#0b0e2a}
+.has-cross .glyph{color:#fff3d6;text-shadow:0 0 44px rgba(250,200,110,.75)}
+@media (prefers-reduced-motion:no-preference){
+  .has-cross.active .inner>*{transition-delay:3s}
+  .has-cross.active .inner>*:nth-child(2){transition-delay:3.2s}
+  .has-cross.active .inner>*:nth-child(n+3){transition-delay:3.4s}
+}
+
+/* C: a bigger Cappuccino, sitting in front of his letter */
+.art.whole{position:relative;z-index:1}
+.art.whole img{max-height:51vh}
+.art.whole+.glyph-row{margin-top:-5.4rem}
+
+.has-cross .glyph{font-size:clamp(6.5rem,33vw,10rem)}
+.art.whole+.glyph-row{margin-top:-3.1rem}
+
+.art:not(.whole)+.glyph-row{margin-top:var(--tuck,-3.4rem)}
+
+.art:not(.whole){height:var(--art-h,auto);max-height:max(56vh,var(--art-h,0px))}
+
+/* Rule of thumb: this is read on a phone, so pictures are big and zoomed in.
+   A picture takes well over half the screen, cropped at the sides to its subject,
+   and the letter and words sit tight underneath. */
+.art:not(.whole){height:var(--art-h,57vh);max-height:none}
+.has-art .glyph{font-size:clamp(5.5rem,28vw,8.5rem)}
+.has-art .inner{gap:.55rem;padding-bottom:4.7rem}
+.art.whole img{max-height:56vh}
+.art.whole~.glyph-row .glyph{font-size:clamp(5.5rem,28vw,8.5rem)}
+
+/* V: turning the camera around to the kids */
+.screen{perspective:900px}
+.flipper{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.8,.3,1)}
+.flipper.flipped{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;background:#1c2e27}
+.face.back{transform:rotateY(180deg)}
+.face video,.face img{width:100%;height:100%;object-fit:cover;display:block}
+.controls{align-items:center;gap:.9rem;z-index:3}
+.place{bottom:5.4rem}
+.pip{bottom:5.3rem}
+.flip{position:relative;width:3.7rem;height:3.7rem;border:0;border-radius:50%;background:#fff;color:#1d1b18;display:grid;place-items:center;cursor:pointer;
+  box-shadow:0 6px 18px rgba(0,0,0,.45);transition:transform .15s;-webkit-tap-highlight-color:transparent}
+.flip:active{transform:scale(.92)}
+.flip svg{width:2rem;height:2rem}
+.flip.nudge::after{content:"";position:absolute;inset:0;border-radius:50%;box-shadow:0 0 0 0 rgba(255,255,255,.75);animation:flip-ring 1.6s ease-out infinite}
+@keyframes flip-ring{to{box-shadow:0 0 0 1.2rem rgba(255,255,255,0)}}
+.flip-tip{position:absolute;bottom:calc(100% + .6rem);left:50%;transform:translateX(-50%);white-space:nowrap;background:#fff;color:#1d1b18;
+  font-family:var(--body);font-size:.72rem;font-weight:600;padding:.3rem .65rem;border-radius:99px;box-shadow:0 4px 12px rgba(0,0,0,.35);animation:tip-bob 1.6s ease-in-out infinite}
+.flip-tip::after{content:"";position:absolute;top:100%;left:50%;margin-left:-5px;border:5px solid transparent;border-top-color:#fff}
+@keyframes tip-bob{50%{transform:translateX(-50%) translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.flip.nudge::after,.flip-tip{animation:none}.flipper{transition:none}}
+.place{bottom:7.9rem}
+.pip{bottom:7.7rem}
+
+/* When the kids are on screen, Justin's little window hops to the top corner so it does not cover Jackie. */
+.pip{transition:bottom .5s ease,top .5s ease}
+.screen.kids .pip{bottom:calc(100% - 3.4rem - 4.9rem)}
+
+/* V: a big phone. It does the talking, so there is no text under the title. */
+.has-art .phone{height:min(67vh,42rem)}
+.inner:has(>.phone){justify-content:flex-start;padding-top:1rem}
+.phone+.glyph-row{margin-top:-.2rem}
+
+/* V: the phone is nearly the whole screen; the letter and title shrink to a small caption under it. */
+.has-art .phone{height:min(77vh,calc((100vw - 1.5rem) * 2))}
+.inner:has(>.phone){padding-top:.5rem;padding-bottom:4.4rem;gap:.15rem}
+.inner:has(>.phone) .glyph{font-size:3.1rem;line-height:.9;padding-bottom:0}
+.inner:has(>.phone) .word{font-size:1.55rem}
+.phone+.glyph-row{margin-top:.35rem}
