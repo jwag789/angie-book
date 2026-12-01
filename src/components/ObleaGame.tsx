@@ -6,7 +6,7 @@ import { OBLEAS } from "../content";
  * Eight bites finish it, then a fresh one drops in. The oblea and Noah are
  * illustrations; the bites are cut out of the oblea with a mask. The crunch
  * is synthesized. "nom-a-NOM" is a recorded clip if OBLEAS.nomClip is set,
- * otherwise a little synthesized voice with the last NOM higher and louder.
+ * otherwise the phone's own voice, with the last NOM higher and louder.
  */
 
 interface Bite { id: number; x: number; y: number; r: number; dots: { x: number; y: number; r: number }[] }
@@ -49,49 +49,19 @@ function crunch() {
 }
 
 /**
- * A tiny voice saying "nom-a-NOM": a buzzy tone shaped by two mouth resonances.
- * Each "nom" starts and ends with the mouth closed (n, m) and opens in between.
- * The last one is the big one: higher, louder and longer.
+ * "nom-a-NOM" in the phone's own voice. It is spoken in two breaths so the
+ * last NOM can be pitched higher and said louder and slower than the rest.
  */
 function nomVoice() {
-  const ctx = ctxNow();
-  let t = ctx.currentTime + 0.06;
-  //            pitch, rise, loud, open, closed-start, closed-end
-  const says: [number, number, number, number, number, number][] = [
-    [330, 1.0, 0.55, 0.11, 0.035, 0.06],   // nom
-    [320, 1.0, 0.4, 0.07, 0, 0],           // a
-    [440, 1.12, 1.0, 0.2, 0.04, 0.11],     // NOM
-  ];
-  for (const [f0, rise, loud, open, n, m] of says) {
-    const dur = n + open + m;
-    const osc = ctx.createOscillator(); osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(f0, t);
-    osc.frequency.linearRampToValueAtTime(f0 * rise, t + n + open * 0.5);
-    osc.frequency.linearRampToValueAtTime(f0 * 0.94, t + dur);
-    const f1 = ctx.createBiquadFilter(); f1.type = "bandpass"; f1.Q.value = 5;
-    const f2 = ctx.createBiquadFilter(); f2.type = "bandpass"; f2.Q.value = 7;
-    const g1 = ctx.createGain(); g1.gain.value = 1;
-    const g2 = ctx.createGain(); g2.gain.value = 0.55;
-    const out = ctx.createGain();
-    // Mouth closed (n / m): low, muffled. Mouth open ("ah"): bright.
-    const shut = [270, 1000], ah = [760, 1150];
-    f1.frequency.setValueAtTime(n ? shut[0] : ah[0], t); f2.frequency.setValueAtTime(n ? shut[1] : ah[1], t);
-    f1.frequency.linearRampToValueAtTime(ah[0], t + n + 0.02); f2.frequency.linearRampToValueAtTime(ah[1], t + n + 0.02);
-    if (m) {
-      f1.frequency.setValueAtTime(ah[0], t + n + open); f2.frequency.setValueAtTime(ah[1], t + n + open);
-      f1.frequency.linearRampToValueAtTime(shut[0], t + n + open + 0.03); f2.frequency.linearRampToValueAtTime(shut[1], t + n + open + 0.03);
-    }
-    out.gain.setValueAtTime(0, t);
-    out.gain.linearRampToValueAtTime(0.16 * loud, t + 0.012);              // the quiet hum of the n
-    out.gain.linearRampToValueAtTime(0.5 * loud, t + n + 0.03);            // mouth opens
-    out.gain.setValueAtTime(0.5 * loud, t + n + open);
-    out.gain.linearRampToValueAtTime(0.2 * loud, t + n + open + 0.03);     // the m
-    out.gain.linearRampToValueAtTime(0.0001, t + dur + 0.03);
-    osc.connect(f1).connect(g1).connect(out); osc.connect(f2).connect(g2).connect(out);
-    out.connect(ctx.destination);
-    osc.start(t); osc.stop(t + dur + 0.06);
-    t += dur + 0.012;
-  }
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const say = (text: string, pitch: number, rate: number, volume: number) => {
+    const u = new SpeechSynthesisUtterance(text);
+    u.pitch = pitch; u.rate = rate; u.volume = volume;
+    speechSynthesis.speak(u);
+  };
+  say("nom a", 1.5, 1.5, 0.8);
+  say("nom!", 2, 1.05, 1);
 }
 
 let clip: HTMLAudioElement | null = null;
