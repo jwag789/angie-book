@@ -559,3 +559,7 @@ a{color:inherit}
 .inner:has(>.oblea-game){justify-content:flex-start;padding-top:.4rem}
 .oblea-game{align-self:stretch}
 .oblea-stage{width:calc(100% + 2.6rem);max-width:none;margin:0 -1.3rem;max-height:53vh}
+
+/* O: no big letter here. Next to the game it read as a score of zero. */
+.inner:has(>.oblea-game) .glyph-row{display:none}
+.oblea-stage{max-height:62vh;width:calc(100% + 4rem);margin:0 -2rem}

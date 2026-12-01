@@ -167,7 +167,7 @@ export const PAGES: PageData[] = [
     l: "N", word: "Noah", mark: "emerald", caption: "Our son.",
     art: { image: "media/noah-3.jpg", alt: "A cartoon of Noah, a curly-haired toddler in a fire truck shirt, sprinting through the living room with his arms out and a huge smile while Mama and Papa chase him", position: "center", height: "67vh" },
   },
-  { l: "O", word: "Obleas", mark: "gold", feature: "obleas", caption: "The dessert we shared in Colombia." },
+  { l: "O", word: "Obleas", mark: "gold", feature: "obleas", caption: "The dessert we shared in Colombia.", note: "" },
   {
     l: "P", word: "Paris", mark: "ink", caption: "For next year's birthday. A promise, in writing.", note: "",
     bg: { image: "media/place-paris.jpg", video: "media/place-paris.mp4", position: "center", text: "top" },

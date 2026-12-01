@@ -13,10 +13,6 @@ interface Bite { id: number; x: number; y: number; r: number; dots: { x: number;
 
 const RIM = 7;
 const ORDER = [0, 3, 6, 2, 5, 1, 4]; // jump around the edge instead of going in a circle
-const LINES = [
-  "", "One down.", "Two. Still hungry.", "Three. This is getting expensive.", "Four. Somebody stop this.",
-  "Five. No regrets.", "Six. We need more arequipe. And more mora.", "Seven. Call the oblea lady.",
-];
 
 // The oblea picture is drawn 262 wide so its wafer matches the bite circle (radius 120).
 const OB = 262;
@@ -53,15 +49,12 @@ function crunch() {
  * last NOM can be pitched higher and said louder and slower than the rest.
  */
 function nomVoice() {
+  // The original: the phone's own voice, all in one breath, pitched right up.
   if (!("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
-  const say = (text: string, pitch: number, rate: number, volume: number) => {
-    const u = new SpeechSynthesisUtterance(text);
-    u.pitch = pitch; u.rate = rate; u.volume = volume;
-    speechSynthesis.speak(u);
-  };
-  say("nom a", 1.5, 1.5, 0.8);
-  say("nom!", 2, 1.05, 1);
+  const u = new SpeechSynthesisUtterance("nom a nom");
+  u.pitch = 2; u.rate = 1.2; u.volume = 1;
+  speechSynthesis.speak(u);
 }
 
 let clip: HTMLAudioElement | null = null;
@@ -126,7 +119,6 @@ export function ObleaGame() {
   }
 
   const lastBite = bites[bites.length - 1];
-  const line = eaten < LINES.length ? LINES[eaten] : `${eaten} obleas. Legendary.`;
 
   return (
     <div className="oblea-game">
@@ -198,7 +190,6 @@ export function ObleaGame() {
           </g>
         )}
       </svg>
-      <p className="oblea-count" aria-live="polite">{line || " "}</p>
     </div>
   );
 }
