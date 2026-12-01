@@ -13,12 +13,67 @@ export default function App() {
   const atRef = useRef(0);
   const last = ids.length - 1;
 
+  // Jump straight to a page, with no animation.
+  const jump = useCallback((i: number) => {
+    const el = book.current;
+    if (el) el.scrollLeft = Math.max(0, Math.min(last, i)) * el.clientWidth;
+  }, [last]);
+
+  // Book mode: one swipe, one page turn, always the same turn. The page on top
+  // hinges on its left edge while the other lies flat underneath. Nothing follows
+  // the finger, so a turn can't stall halfway or carry on past one page.
+  const turn = useRef({ busy: false, queued: 0 });
+  const flip = useCallback((to: number) => {
+    const el = book.current;
+    if (!el) return;
+    const from = atRef.current, t = turn.current;
+    to = Math.max(0, Math.min(last, to));
+    if (to === from) return;
+    if (t.busy) { t.queued = Math.sign(to - from); return; }
+    const w = el.clientWidth, fwd = to > from;
+    const pages = el.children as HTMLCollectionOf<HTMLElement>;
+    // Going forward the page we are on lifts away; going back the earlier page folds down over it.
+    const top = pages[fwd ? from : to], under = pages[fwd ? to : from];
+    const a = top.firstElementChild as HTMLElement, b = under.firstElementChild as HTMLElement;
+    const shift = (to - from) * w;                       // how far the other page is from the screen
+    const lay = fwd ? "" : `translateX(${-shift}px) `;   // bring the folding page over the screen
+    t.busy = true;
+    top.style.zIndex = "3"; under.style.zIndex = "2";
+    if (fwd) b.style.transform = `translateX(${-shift}px)`;
+    a.classList.add("lifting"); b.classList.add("below");
+    const flat = `${lay}perspective(${w * 3}px) rotateY(0deg)`, up = `${lay}perspective(${w * 3}px) rotateY(-91deg)`;
+    const opts = { duration: 560, easing: "cubic-bezier(.45,.05,.3,1)", fill: "both" as const };
+    const anims = [
+      a.animate({ transform: fwd ? [flat, up] : [up, flat] }, opts),
+      a.animate({ opacity: fwd ? [0, 1] : [1, 0] }, { ...opts, pseudoElement: "::after" }),
+      b.animate({ opacity: fwd ? [1, 0] : [0, 1] }, { ...opts, pseudoElement: "::after" }),
+    ];
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      el.scrollLeft = to * el.clientWidth;
+      anims.forEach((x) => x.cancel());
+      top.style.zIndex = ""; under.style.zIndex = ""; b.style.transform = "";
+      a.classList.remove("lifting"); b.classList.remove("below");
+      atRef.current = to; setAt(to);
+      history.replaceState(null, "", to === 0 ? location.pathname + location.search : `#${ids[to]}`);
+      t.busy = false;
+      if (t.queued) { const q = t.queued; t.queued = 0; flip(to + q); }
+    };
+    anims[0].finished.then(finish, finish);
+    window.setTimeout(finish, opts.duration + 250);       // in case the animation never reports back
+  }, [last]);
+
+  const turning = PAGE_TURN && !calm();
   const go = useCallback((i: number, smooth = true) => {
     const el = book.current;
     if (!el) return;
     i = Math.max(0, Math.min(last, i));
-    el.scrollTo({ left: i * el.clientWidth, behavior: smooth && !calm() ? "smooth" : "auto" });
-  }, [last]);
+    if (!smooth || calm()) return jump(i);
+    if (PAGE_TURN) return flip(i);
+    el.scrollTo({ left: i * el.clientWidth, behavior: "smooth" });
+  }, [last, jump, flip]);
 
   useEffect(() => {
     const el = book.current!;
@@ -26,37 +81,13 @@ export default function App() {
     const start = ids.indexOf(location.hash.slice(1));
     if (start > 0) { go(start, false); }
 
-    // Turn pages like a book: the page being left hinges on its left edge and
-    // lifts away, and the next page lies flat underneath it the whole time.
-    const turning = PAGE_TURN && !calm();
-    if (turning) el.classList.add("turns");
-    let touched: HTMLElement[] = [];
-    const turn = () => {
-      const w = Math.max(1, el.clientWidth), pos = el.scrollLeft / w;
-      const k = Math.max(0, Math.min(last, Math.floor(pos))), d = pos - k;
-      const pages = el.children as HTMLCollectionOf<HTMLElement>;
-      for (const t of touched) { t.style.zIndex = ""; const leaf = t.firstElementChild as HTMLElement; leaf.style.transform = ""; leaf.style.opacity = ""; leaf.style.removeProperty("--shade"); leaf.style.removeProperty("--under"); }
-      touched = [];
-      if (d < 0.002 || d > 0.998) return;
-      const top = pages[k], under = pages[k + 1];
-      if (!top || !under) return;
-      const a = top.firstElementChild as HTMLElement, b = under.firstElementChild as HTMLElement;
-      top.style.zIndex = "3"; under.style.zIndex = "2";
-      a.style.transform = `translateX(${d * w}px) perspective(${w * 3.2}px) rotateY(${-d * 92}deg)`;
-      a.style.opacity = d > 0.93 ? String(Math.max(0, (1 - d) / 0.07)) : "";
-      a.style.setProperty("--shade", String(Math.min(0.5, d * 0.7)));
-      b.style.transform = `translateX(${(d - 1) * w}px)`;
-      b.style.setProperty("--under", String((1 - d) * 0.42));
-      touched = [top, under];
-    };
-
     let ticking = false;
     const onScroll = () => {
-      if (turning) turn();
       if (ticking) return;
       ticking = true;
       requestAnimationFrame(() => {
         ticking = false;
+        if (turn.current.busy) return;
         const i = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
         if (i !== atRef.current) {
           atRef.current = i;
@@ -70,15 +101,56 @@ export default function App() {
       if (e.key === "ArrowRight") go(atRef.current + 1);
       if (e.key === "ArrowLeft") go(atRef.current - 1);
     };
+
+    // In book mode the pages do not scroll by hand. A short sideways swipe (about a
+    // thumb's width) turns exactly one page, however long or fast the swipe is.
+    let sx = 0, sy = 0, tracking = false;
+    const SWIPE = 28;
+    const onDown = (x: number, y: number) => { sx = x; sy = y; tracking = true; };
+    const onUp = (x: number, y: number) => {
+      if (!tracking) return;
+      tracking = false;
+      const dx = x - sx, dy = y - sy;
+      if (Math.abs(dx) >= SWIPE && Math.abs(dx) > Math.abs(dy) * 1.2) go(atRef.current + (dx < 0 ? 1 : -1));
+    };
+    const tStart = (e: TouchEvent) => { if (e.touches.length === 1) onDown(e.touches[0].clientX, e.touches[0].clientY); else tracking = false; };
+    const tEnd = (e: TouchEvent) => { const c = e.changedTouches[0]; if (c) onUp(c.clientX, c.clientY); };
+    const tCancel = () => { tracking = false; };
+    const mDown = (e: MouseEvent) => onDown(e.clientX, e.clientY);
+    const mUp = (e: MouseEvent) => onUp(e.clientX, e.clientY);
+    // A trackpad swipe sends a burst of wheel events: take the first as one turn, then wait for it to go quiet.
+    let wheelQuiet = 0;
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaX) < 12 || Math.abs(e.deltaX) < Math.abs(e.deltaY)) return;
+      const now = performance.now();
+      if (now > wheelQuiet) go(atRef.current + (e.deltaX > 0 ? 1 : -1));
+      wheelQuiet = now + 260;
+    };
+
     el.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
     document.addEventListener("keydown", onKey);
+    if (turning) {
+      el.classList.add("turns");
+      el.addEventListener("touchstart", tStart, { passive: true });
+      el.addEventListener("touchend", tEnd, { passive: true });
+      el.addEventListener("touchcancel", tCancel, { passive: true });
+      el.addEventListener("mousedown", mDown);
+      window.addEventListener("mouseup", mUp);
+      el.addEventListener("wheel", onWheel, { passive: true });
+    }
     return () => {
       el.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
       document.removeEventListener("keydown", onKey);
+      el.removeEventListener("touchstart", tStart);
+      el.removeEventListener("touchend", tEnd);
+      el.removeEventListener("touchcancel", tCancel);
+      el.removeEventListener("mousedown", mDown);
+      window.removeEventListener("mouseup", mUp);
+      el.removeEventListener("wheel", onWheel);
     };
-  }, [go]);
+  }, [go, turning]);
 
   return (
     <>

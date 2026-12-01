@@ -653,9 +653,10 @@ a{color:inherit}
 /* Book-like page turns: each page's contents sit on a leaf that can hinge on its left edge */
 .leaf{position:absolute;inset:0;overflow:hidden;transform-origin:0 50%;backface-visibility:hidden;will-change:transform;
   background:var(--grain),var(--fiber),radial-gradient(130% 100% at 50% 40%,var(--paper) 60%,var(--paper-edge) 100%);background-color:var(--paper)}
-.leaf::after{content:"";position:absolute;inset:0;z-index:40;pointer-events:none;
-  background:linear-gradient(90deg,rgba(20,16,10,calc(var(--under,0) * 1)) 0,rgba(20,16,10,calc(var(--under,0) * .35)) 45%,rgba(20,16,10,0) 80%),
-             linear-gradient(90deg,rgba(20,16,10,0) 0,rgba(20,16,10,var(--shade,0)) 100%)}
+.leaf::after{content:"";position:absolute;inset:0;z-index:40;pointer-events:none;opacity:0}
+/* the page being turned darkens toward its free edge; the page under it carries its shadow */
+.leaf.lifting::after{background:linear-gradient(90deg,rgba(20,16,10,0) 0,rgba(20,16,10,.45) 100%)}
+.leaf.below::after{background:linear-gradient(90deg,rgba(20,16,10,.42) 0,rgba(20,16,10,.14) 45%,rgba(20,16,10,0) 80%)}
 #book.turns .page{overflow:visible}
 
 /* ---- Pages are fixed to the screen. Nothing scrolls up, down or sideways except the
@@ -847,3 +848,6 @@ body{position:fixed;inset:0;width:100%}
   .snap-zoom{animation:zoom-ring 1.8s ease-out infinite}
   @keyframes zoom-ring{0%{box-shadow:0 2px 8px rgba(0,0,0,.35),0 0 0 0 rgba(255,253,249,.85)}100%{box-shadow:0 2px 8px rgba(0,0,0,.35),0 0 0 .6rem rgba(255,253,249,0)}}
 }
+
+/* Book mode: pages are turned by the app, never dragged by hand */
+#book.turns{overflow:hidden;scroll-snap-type:none;touch-action:pan-y}

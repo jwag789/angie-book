@@ -1,7 +1,7 @@
 /* ---------- Everything you edit lives in this file ---------- */
 
 // true: pages turn like the pages of a book. false: they slide sideways as before.
-export const PAGE_TURN = false;
+export const PAGE_TURN = true;
 
 // true shows dashed "Draft only" reminders wherever a page is still missing its words.
 export const DRAFT = false;
