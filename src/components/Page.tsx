@@ -68,9 +68,9 @@ export function Page({ page: p, active, near }: Props) {
         <div className="inner">
           {p.art && (
             <figure className={`art${p.art.whole ? " whole" : ""}`} role={p.art.video ? "img" : undefined} aria-label={p.art.video ? p.art.alt : undefined}>
-              {p.art.video && near
-                ? <Loop src={p.art.video} poster={p.art.image} active={active} style={{ objectPosition: p.art.position }} />
-                : <img src={p.art.image} alt={p.art.alt} decoding="async" style={{ objectPosition: p.art.position, transform: p.art.nudge ? `translateX(${p.art.nudge})` : undefined }} />}
+              {/* The still is always there; a moving version plays on top of it once it is near. */}
+              <img src={p.art.image} alt={p.art.video ? "" : p.art.alt} decoding="async" style={{ objectPosition: p.art.position, transform: p.art.nudge ? `translateX(${p.art.nudge})` : undefined }} />
+              {p.art.video && near && <Loop src={p.art.video} active={active} style={{ objectPosition: p.art.position }} />}
               {p.art.bee && <Bee active={active} />}
             </figure>
           )}

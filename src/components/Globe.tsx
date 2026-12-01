@@ -81,8 +81,9 @@ export function Globe({ active }: { active: boolean }) {
     setAt(next); setNudge((n) => n + 1);
   };
   const [px, py] = project(shot.place.lon, shot.place.lat);
-  // The snapshot sits on whichever side of its X has more room.
-  const side = px < SIZE / 2 ? "east" : "west";
+  // The snapshot sits out over the ocean, clear of the other names: beside an X on
+  // the left half of the globe, underneath one on the right half.
+  const side = px < SIZE / 2 ? "east" : "south";
 
   return (
     <div className="globe-wrap">
@@ -133,7 +134,12 @@ export function Globe({ active }: { active: boolean }) {
           <button key={at} type="button" className={`snap ${side}${at % 2 ? " tilt" : ""}`}
             style={{ "--px": `${(px / SIZE) * 100}%`, "--py": `${(py / SIZE) * 100}%` } as CSSProperties}
             aria-label={`${shot.title}, ${shot.place.name}. ${shot.line} See the picture bigger.`} onClick={() => setBig(true)}>
-            <span className="snap-pic">{shot.image && <img src={shot.image} alt="" />}</span>
+            <span className="snap-pic">
+              {shot.image && <img src={shot.image} alt="" />}
+              <svg className="snap-zoom" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7" />
+              </svg>
+            </span>
             <span className="snap-title">{shot.title}</span>
           </button>
         )}
@@ -145,6 +151,7 @@ export function Globe({ active }: { active: boolean }) {
         <div className="snap-dots" aria-hidden="true">
           {SHOTS.map((s, i) => <i key={i} className={`${i === at ? "on" : ""}${i && s.place !== SHOTS[i - 1].place ? " gap" : ""}`} />)}
         </div>
+        <p className="snap-hint">Tap a photo to see it bigger</p>
       </div>
 
       {/* A picture opened big. Tap anywhere to put it away. */}

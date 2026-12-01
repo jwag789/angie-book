@@ -748,13 +748,11 @@ body{position:fixed;inset:0;width:100%}
   box-shadow:0 12px 28px -8px rgba(29,27,24,.55),0 0 0 1px rgba(29,27,24,.1);rotate:-2.5deg;-webkit-tap-highlight-color:transparent}
 .snap.tilt{rotate:2deg}
 .snap.east{left:calc(var(--px) + 6.5%);transform-origin:0 50%}
-.snap.west{right:calc(100% - var(--px) + 6.5%);transform-origin:100% 50%}
 .snap-pic{display:block;aspect-ratio:1;border-radius:.15rem;overflow:hidden;background:var(--paper-edge)}
 .snap-pic img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 35%}
 .snap-title{font-family:var(--display);font-style:italic;font-weight:600;font-size:clamp(.8rem,3.7vw,.98rem);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .snap-tail{position:absolute;z-index:1;top:var(--py);width:.8rem;height:.8rem;margin:-.4rem;background:#fffdf9;box-shadow:0 0 0 1px rgba(29,27,24,.1);rotate:45deg}
 .snap-tail.east{left:calc(var(--px) + 6.5%)}
-.snap-tail.west{left:calc(var(--px) - 6.5%)}
 .snap-now{align-self:stretch;display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:0 1.4rem;opacity:0;transition:opacity .5s}
 .snap-now.on{opacity:1}
 .snap-line{min-height:2.5em;display:flex;align-items:center;font-size:.98rem;line-height:1.25;color:var(--ink-soft);text-wrap:balance}
@@ -830,3 +828,22 @@ body{position:fixed;inset:0;width:100%}
 .text-top .caption{font-weight:500;text-shadow:0 0 3px rgba(0,0,0,.75),0 1px 10px rgba(0,0,0,.7),0 2px 26px rgba(0,0,0,.6)}
 .snap-title{white-space:normal;overflow:visible;text-wrap:balance}
 .globe-wrap+.glyph-row{margin-top:.35rem}
+
+/* Pictures at the top of a page always run edge to edge. The box has its own width,
+   and the picture is pinned to all four sides of it, whatever height the page leaves it. */
+.art:not(.whole){align-self:flex-start;flex:none;width:calc(100% + 3rem);max-width:none;aspect-ratio:auto;overflow:hidden}
+.art:not(.whole)>img,.art:not(.whole)>video{position:absolute;inset:0;width:100%;height:100%;min-width:100%}
+
+/* X: snapshots sit lower, over the ocean, so Paris and its name stay in view */
+.snap{width:40%}
+.snap.east{top:clamp(34%,var(--py) - 7%,47%);left:calc(var(--px) + 6.5%)}
+.snap.south{top:calc(var(--py) + 9%);left:auto;right:6%;transform-origin:70% 0}
+.snap-tail.south{left:var(--px);top:calc(var(--py) + 9%)}
+.snap-pic{position:relative}
+.snap-zoom{position:absolute;right:.3rem;bottom:.3rem;width:1.55rem;height:1.55rem;padding:.36rem;border-radius:50%;background:rgba(255,253,249,.94);color:var(--ruby);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+.snap-hint{font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft);opacity:.75}
+.snap-now{gap:.3rem}
+@media (prefers-reduced-motion:no-preference){
+  .snap-zoom{animation:zoom-ring 1.8s ease-out infinite}
+  @keyframes zoom-ring{0%{box-shadow:0 2px 8px rgba(0,0,0,.35),0 0 0 0 rgba(255,253,249,.85)}100%{box-shadow:0 2px 8px rgba(0,0,0,.35),0 0 0 .6rem rgba(255,253,249,0)}}
+}
