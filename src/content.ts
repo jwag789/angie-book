@@ -47,20 +47,20 @@ export interface Place {
 }
 export const PLACES: Place[] = [
   { id: "nyc", name: "New York", lon: -73.97, lat: 40.75, label: "left", spots: [
-    { title: "The Binc", line: "Our first date.", image: "media/x-binc.jpg" },
-    { title: "Wagner Cove", line: "Where I asked, and you said yes.", image: "media/x-wagner.jpg" },
-    { title: "Brooklyn", line: "Our first home, and where our family started.", image: "media/x-brooklyn.jpg" },
+    { title: "The Binc", line: "Our first date.", image: "media/x-binc-2.jpg" },
+    { title: "Wagner Cove", line: "Where I asked, and you said yes.", image: "media/x-wagner-2.jpg" },
+    { title: "Brooklyn", line: "Our first home, and where our family started.", image: "media/x-brooklyn-2.jpg" },
   ] },
   { id: "miami", name: "Miami", lon: -80.14, lat: 25.79, label: "left", spots: [
-    { title: "Miami", line: "Where we first said I love you.", image: "media/x-miami.jpg" },
-    { title: "Flamingo Point", line: "Our month by the bay.", image: "media/x-flamingo.jpg" },
+    { title: "Miami Beach", line: "Where we first said I love you.", image: "media/x-miami-2.jpg" },
+    { title: "Flamingo Point", line: "Our month by the bay.", image: "media/x-flamingo-2.jpg" },
   ] },
   { id: "colombia", name: "Colombia", lon: -74.2, lat: 4.9, label: "left", spots: [
     { title: "Hacienda La Victoria", line: "Subachoque, where we said I do.", image: "media/x-hacienda.jpg" },
     { title: "Usaquén", line: "Our lunch dates.", image: "media/x-usaquen.jpg" },
   ] },
   { id: "paris", name: "Paris", lon: 2.35, lat: 48.86, soon: true, spots: [
-    { title: "Paris", line: "Next year's birthday. A promise.", image: "media/x-paris.jpg" },
+    { title: "Paris", line: "Next year's birthday. A promise.", image: "media/x-paris-2.jpg" },
   ] },
 ];
 // The lines drawn between places, in the order they appear.
