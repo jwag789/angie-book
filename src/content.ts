@@ -47,7 +47,7 @@ export interface Place {
 }
 export const PLACES: Place[] = [
   { id: "nyc", name: "New York", lon: -73.97, lat: 40.75, label: "left", spots: [
-    { title: "The Binc", line: "Our first date.", image: "media/x-binc-2.jpg" },
+    { title: "The Binc", line: "Our first date.", image: "media/x-binc-3.jpg" },
     { title: "Wagner Cove", line: "Where I asked, and you said yes.", image: "media/x-wagner-2.jpg" },
     { title: "Brooklyn", line: "Our first home, and where our family started.", image: "media/x-brooklyn-2.jpg" },
   ] },
@@ -65,6 +65,12 @@ export const PLACES: Place[] = [
 ];
 // The lines drawn between places, in the order they appear.
 export const ROUTES: [string, string][] = [["nyc", "miami"], ["nyc", "colombia"], ["nyc", "paris"]];
+
+// D page. The scripture under the star and the cross, one after the other.
+export const VERSES: { text: string; from: string }[] = [
+  { text: "I am my beloved's, and my beloved is mine.", from: "Song of Songs 6:3" },
+  { text: "Husbands, love your wives, just as Christ loved the church and gave himself up for her.", from: "Ephesians 5:25" },
+];
 
 // L page. One joke per line.
 export const JOKES: string[] = [];
@@ -136,7 +142,7 @@ export const PAGES: PageData[] = [
     note: "Thank you for bringing this sweet boy into our family. Cappuccino was with you before any of us. This honey loves pup cups and hates skateboards, and we love him!",
     art: { image: "media/cappuccino-pupcup.jpg", video: "media/cappuccino-pupcup.mp4", alt: "Cappuccino the cream mini goldendoodle blissfully licking a pup cup, whipped cream on his nose, tail wagging", position: "center" },
   },
-  { l: "D", word: "Dios", mark: "gold", feature: "cross", caption: "The foundation under all of it." },
+  { l: "D", word: "Dios", mark: "gold", feature: "cross", caption: "The foundation under all of it.", note: "" },
   { l: "E", word: "Emeralds", mark: "emerald", caption: "Colombia's gem, and the ring coming this Christmas.", feature: "gem-emerald" },
   {
     l: "F", word: "Flamingo Point", mark: "rose", caption: "Our month in Miami this year.", note: "",

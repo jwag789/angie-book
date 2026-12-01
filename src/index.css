@@ -575,3 +575,18 @@ a{color:inherit}
 .place-big p{font-family:var(--display);font-style:italic;font-size:1.3rem;color:#fbfaf6}
 @keyframes big-in{from{opacity:0}}
 @keyframes big-pop{from{transform:scale(.86)}}
+
+/* D: star and cross side by side, quieter, with scripture underneath */
+.has-cross .inner{justify-content:flex-start;padding-top:36vh;gap:.35rem}
+.has-cross .glyph{font-size:clamp(4.6rem,23vw,7rem);text-shadow:0 0 30px rgba(250,200,110,.5)}
+.has-cross .caption{color:rgba(255,243,214,.86)}
+.verse{margin:.9rem auto 0;max-width:19.5rem;text-align:center;color:#fff3d6}
+.verse p{font-family:var(--display);font-style:italic;font-size:clamp(1.08rem,4.7vw,1.3rem);line-height:1.35;text-shadow:0 0 22px rgba(250,200,110,.35)}
+.verse cite{display:block;margin-top:.3rem;font-style:normal;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:rgba(250,214,150,.8)}
+@media (prefers-reduced-motion:no-preference){
+  .has-cross.active .inner>*{transition-delay:2.4s}
+  .has-cross.active .inner>*:nth-child(2){transition-delay:2.6s}
+  .has-cross.active .inner>*:nth-child(n+3){transition-delay:2.8s}
+  .has-cross.active .inner>.verse{transition-delay:4s;transition-duration:1.4s}
+  .has-cross.active .inner>.verse~.verse{transition-delay:5.6s}
+}

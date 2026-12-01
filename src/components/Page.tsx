@@ -1,5 +1,5 @@
 import type { CSSProperties } from "react";
-import { DRAFT, type PageData } from "../content";
+import { DRAFT, VERSES, type PageData } from "../content";
 import { Draft, Loop } from "./bits";
 import { GemBurst } from "./GemBurst";
 import { KingdomHeart } from "./KingdomHeart";
@@ -83,6 +83,12 @@ export function Page({ page: p, active, near }: Props) {
           {p.feature === "zero" && <div className="zero">0<span>km</span></div>}
           {p.caption && <p className="caption">{marked(p.caption)}</p>}
           {p.note && <p className="note">{p.note}</p>}
+          {cross && VERSES.map((v, i) => (
+            <blockquote key={i} className="verse">
+              <p>{v.text}</p>
+              <cite>{v.from}</cite>
+            </blockquote>
+          ))}
           {p.feature === "three" && <ThreeBlocks active={active} />}
           {p.feature === "jokes" && <Jokes />}
           {p.feature === "letter" && <Letter />}
