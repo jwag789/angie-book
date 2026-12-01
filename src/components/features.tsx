@@ -1,5 +1,5 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { CALL, GRACIAS, JOKES, LETTER, QUESTION, REUNION } from "../content";
+import { CALL, GRACIAS, JOKES, LETTER, QUIZ, QUIZ_END, REUNION } from "../content";
 import { Draft, Loop } from "./bits";
 
 export function Call({ active }: { active: boolean }) {
@@ -59,9 +59,23 @@ export function Call({ active }: { active: boolean }) {
   );
 }
 
+/** L: our jokes as a message thread. Tap a bubble and it gets a laugh. */
 export function Jokes() {
+  const [ha, setHa] = useState<Record<number, number>>({});
   if (!JOKES.length) return <Draft>our jokes go here, one per line.</Draft>;
-  return <ul className="jokes">{JOKES.map((j, i) => <li key={i}>{j}</li>)}</ul>;
+  return (
+    <div className="thread">
+      <p className="thread-day">Us · always</p>
+      {JOKES.map((j, i) => (
+        <button key={i} type="button" className={`bubble ${i % 2 ? "me" : "you"}${ha[i] ? " laughed" : ""}`}
+          style={{ "--i": i } as CSSProperties} onClick={() => setHa((h) => ({ ...h, [i]: (h[i] ?? 0) + 1 }))}>
+          {j}
+          {ha[i] ? <span key={ha[i]} className="tapback" aria-label="Ha ha">😂</span> : null}
+        </button>
+      ))}
+      <p className="thread-hint">tap one for a laugh</p>
+    </div>
+  );
 }
 
 export function Letter() {
@@ -90,26 +104,86 @@ export function Zero() {
   );
 }
 
-/** G: a short list of thank-yous. */
+/** G: a stack of thank-you notes. Tap the top one and it slips to the back. */
 export function Thanks() {
+  const [top, setTop] = useState(0);
+  const [going, setGoing] = useState(false);
   if (!GRACIAS.length) return <Draft>your thank-yous go here, one per line.</Draft>;
-  return <ul className="thanks">{GRACIAS.map((g, i) => <li key={i}><b>Gracias</b> {g}</li>)}</ul>;
+  const n = GRACIAS.length;
+  const next = () => {
+    if (going) return;
+    setGoing(true);
+    window.setTimeout(() => { setTop((t) => (t + 1) % n); setGoing(false); }, 380);
+  };
+  return (
+    <div className="deck-wrap">
+      <button type="button" className="deck" onClick={next} aria-label="Next thank-you">
+        {[2, 1, 0].map((d) => {
+          const i = (top + d) % n;
+          if (d >= n) return null;
+          return (
+            <span key={i} className={`card-note d${d}${d === 0 && going ? " going" : ""}`}>
+              <span className="note-stamp" aria-hidden="true">♥</span>
+              <span className="note-head">Gracias</span>
+              <span className="note-line">{GRACIAS[i]}</span>
+              <span className="note-n">{i + 1} / {n}</span>
+            </span>
+          );
+        })}
+      </button>
+      <div className="deck-dots" aria-hidden="true">{GRACIAS.map((_, i) => <i key={i} className={i === top ? "on" : ""} />)}</div>
+      <p className="deck-hint">tap the note</p>
+    </div>
+  );
 }
 
-/** Q: the question, with one answer to press. Pressing it again sends up more hearts. */
+/** Q: a little quiz about us. A wrong answer shakes; the right one shows a line and moves on. */
 export function Question() {
-  const [said, setSaid] = useState(0);
+  const [at, setAt] = useState(0);
+  const [picked, setPicked] = useState<number | null>(null);
+  const [wrong, setWrong] = useState<number[]>([]);
+  if (!QUIZ.length) return <Draft>the questions go here.</Draft>;
+  const done = at >= QUIZ.length;
+  const q = QUIZ[Math.min(at, QUIZ.length - 1)];
+  const right = (i: number) => q.answer < 0 || q.answer === i;
+  const choose = (i: number) => {
+    if (picked !== null) return;
+    if (right(i)) setPicked(i);
+    else setWrong((w) => [...w, i]);
+  };
+  const go = () => { setAt((a) => a + 1); setPicked(null); setWrong([]); };
+  const again = () => { setAt(0); setPicked(null); setWrong([]); };
+
   return (
-    <div className="question">
-      <p className="q-ask">{QUESTION.ask}</p>
-      <button type="button" className="q-yes" onClick={() => setSaid((n) => n + 1)}>{QUESTION.answer}</button>
-      {said > 0 && (
-        <>
-          <span key={said} className="q-hearts" aria-hidden="true">
-            {Array.from({ length: 9 }, (_, i) => <i key={i} style={{ "--x": `${(i - 4) * 1.5}rem`, "--d": `${(i % 3) * 0.12}s` } as CSSProperties}>♥</i>)}
-          </span>
-          <p className="q-after">{QUESTION.after}</p>
-        </>
+    <div className="quiz">
+      <div className="quiz-bar" aria-hidden="true">{QUIZ.map((_, i) => <i key={i} className={i < at || (i === at && picked !== null) ? "on" : ""} />)}</div>
+      {done ? (
+        <div className="quiz-card end" key="end">
+          <span className="quiz-hearts" aria-hidden="true">{Array.from({ length: 9 }, (_, i) => <i key={i} style={{ "--x": `${(i - 4) * 1.6}rem`, "--d": `${(i % 3) * 0.14}s` } as CSSProperties}>♥</i>)}</span>
+          <p className="quiz-score">{QUIZ.length} / {QUIZ.length}</p>
+          <p className="quiz-q">{QUIZ_END.title}</p>
+          <p className="quiz-after">{QUIZ_END.line}</p>
+          <button type="button" className="quiz-next" onClick={again}>Play again</button>
+        </div>
+      ) : (
+        <div className="quiz-card" key={at}>
+          <p className="quiz-n">Question {at + 1} of {QUIZ.length}</p>
+          <p className="quiz-q">{q.q}</p>
+          <div className="quiz-opts">
+            {q.options.map((o, i) => (
+              <button key={i} type="button" disabled={picked !== null && picked !== i}
+                className={`quiz-opt${picked === i ? " right" : ""}${wrong.includes(i) ? " wrong" : ""}`} onClick={() => choose(i)}>
+                <b>{"ABC"[i]}</b>{o}
+              </button>
+            ))}
+          </div>
+          {picked !== null && (
+            <div className="quiz-reveal">
+              <p className="quiz-after">{q.after}</p>
+              <button type="button" className="quiz-next" onClick={go}>{at + 1 < QUIZ.length ? "Next" : "Finish"}</button>
+            </div>
+          )}
+        </div>
       )}
     </div>
   );

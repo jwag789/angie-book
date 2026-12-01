@@ -72,20 +72,38 @@ export const VERSES: { text: string; from: string }[] = [
   { text: "Husbands, love your wives, just as Christ loved the church and gave himself up for her.", from: "Ephesians 5:25" },
 ];
 
-// G page. One thank-you per line; each is shown after the word "Gracias".
+// G page. A stack of thank-you notes she taps through. Each line is shown after the word "Gracias".
 // PLACEHOLDERS: swap these for your own.
 export const GRACIAS: string[] = [
   "por nuestra familia.",
   "por tu paciencia conmigo.",
   "por hacer de cualquier lugar un hogar.",
+  "por ser la mejor mamá del mundo.",
+  "por reírte de mis chistes malos.",
   "por decir que sí.",
 ];
 
-// Q page. She taps the answer and the line under it appears.
-export const QUESTION = { ask: "Will you marry me?", answer: "Yes", after: "Still the best yes of my life." };
+// Q page. A little quiz about us. answer is the position of the right option, counting from 0.
+// after: what she sees once she gets it right. PLACEHOLDERS: swap these for your own.
+export interface Quiz { q: string; options: string[]; answer: number; after: string }
+export const QUIZ: Quiz[] = [
+  { q: "Where was our first date?", options: ["Wagner Cove", "The Binc", "Dumbo"], answer: 1, after: "You pulled your chair next to mine." },
+  { q: "What song was playing when I proposed?", options: ["Young and Beautiful", "Dearly Beloved", "The Weight"], answer: 0, after: "Lana, a violin and a very nervous man." },
+  { q: "Where did we first say I love you?", options: ["Paris", "Usaquén", "Brickell, waiting for an Uber"], answer: 2, after: "The most romantic sidewalk in Miami." },
+  { q: "What does Noah say when he eats?", options: ["Yum yum", "Nom-a-nom", "More please"], answer: 1, after: "Nom-a-NOM." },
+  { q: "Would I ask you all over again?", options: ["Yes", "Sí", "Every single day"], answer: -1, after: "All three. Always." },
+];
+export const QUIZ_END = { title: "You know us by heart.", line: "And I'd choose you again on every question." };
 
-// L page. One joke per line.
-export const JOKES: string[] = [];
+// L page. Our jokes, shown as a message thread. One per line.
+// PLACEHOLDERS: swap these for your own.
+export const JOKES: string[] = [
+  "Nom-a-NOM.",
+  "Chino vs. every skateboard in New York.",
+  "\"Just one pup cup.\"",
+  "Your joke here.",
+  "And the one only we get.",
+];
 
 // Y page. One string per paragraph.
 export const LETTER: string[] = [];
@@ -190,7 +208,7 @@ export const PAGES: PageData[] = [
     l: "P", word: "Paris", mark: "ink", caption: "For next year's birthday. A promise, in writing.", note: "",
     bg: { image: "media/place-paris.jpg", video: "media/place-paris.mp4", position: "center", text: "top" },
   },
-  { l: "Q", word: "Question", mark: "ruby", caption: "The best one I ever asked.", note: "", maybe: true, feature: "question" },
+  { l: "Q", word: "Questions", mark: "ruby", caption: "How well do you know us?", note: "", maybe: true, feature: "question" },
   { l: "R", word: "Ruby", mark: "ruby", caption: "Your birthstone, and the ring I proposed with.", feature: "gem-ruby" },
   { l: "S", word: "Songs", mark: "emerald", caption: "Our first dance, and the ones we keep coming back to.", feature: "songs" },
   { l: "T", word: "Three Little Words", mark: "rose", caption: "The show that is always on in our house", note: "", feature: "three" },
