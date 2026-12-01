@@ -38,7 +38,7 @@ export const THREE = {
 };
 
 // X page. Every place on the globe, and the spots that are ours in each one.
-// image: a picture for that spot, e.g. "media/binc.jpg". Leave it off and the card shows an empty frame.
+// image: a picture for that spot, e.g. "media/binc.jpg". Tap it and it opens big. Leave it off and the card shows an empty frame.
 export interface Place {
   id: string; name: string; lon: number; lat: number;
   label?: "left";            // put the name to the left of the X instead of the right
@@ -47,20 +47,20 @@ export interface Place {
 }
 export const PLACES: Place[] = [
   { id: "nyc", name: "New York", lon: -73.97, lat: 40.75, label: "left", spots: [
-    { title: "The Binc", line: "Our first date." },
-    { title: "Wagner Cove", line: "Where I asked, and you said yes." },
-    { title: "Brooklyn", line: "Our first home, and where our family started." },
+    { title: "The Binc", line: "Our first date.", image: "media/x-binc.jpg" },
+    { title: "Wagner Cove", line: "Where I asked, and you said yes.", image: "media/x-wagner.jpg" },
+    { title: "Brooklyn", line: "Our first home, and where our family started.", image: "media/x-brooklyn.jpg" },
   ] },
   { id: "miami", name: "Miami", lon: -80.14, lat: 25.79, label: "left", spots: [
-    { title: "Miami", line: "Where we first said I love you." },
-    { title: "Flamingo Point", line: "Our month by the bay." },
+    { title: "Miami", line: "Where we first said I love you.", image: "media/x-miami.jpg" },
+    { title: "Flamingo Point", line: "Our month by the bay.", image: "media/x-flamingo.jpg" },
   ] },
   { id: "colombia", name: "Colombia", lon: -74.2, lat: 4.9, label: "left", spots: [
-    { title: "Hacienda La Victoria", line: "Subachoque, where we said I do." },
-    { title: "Usaquén", line: "Our lunch dates." },
+    { title: "Hacienda La Victoria", line: "Subachoque, where we said I do.", image: "media/x-hacienda.jpg" },
+    { title: "Usaquén", line: "Our lunch dates.", image: "media/x-usaquen.jpg" },
   ] },
   { id: "paris", name: "Paris", lon: 2.35, lat: 48.86, soon: true, spots: [
-    { title: "Paris", line: "Next year's birthday. A promise." },
+    { title: "Paris", line: "Next year's birthday. A promise.", image: "media/x-paris.jpg" },
   ] },
 ];
 // The lines drawn between places, in the order they appear.

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import { geoOrthographic, geoPath, geoGraticule10, geoInterpolate } from "d3-geo";
 import { feature } from "topojson-client";
 import land110 from "world-atlas/land-110m.json";
@@ -17,10 +18,11 @@ const land = feature(land110, land110.objects.land);
 export function Globe({ active }: { active: boolean }) {
   const [turn, setTurn] = useState<[number, number]>(HOME);
   const [open, setOpen] = useState<Place | null>(null);
+  const [big, setBig] = useState<{ image: string; title: string } | null>(null); // a picture opened full size
 
   // Spin in from the far side each time the page arrives.
   useEffect(() => {
-    if (!active) { setOpen(null); return; }
+    if (!active) { setOpen(null); setBig(null); return; }
     if (calm()) { setTurn(HOME); return; }
     let raf = 0, t0 = 0;
     const from: [number, number] = [HOME[0] + 150, HOME[1] + 18];
@@ -103,9 +105,13 @@ export function Globe({ active }: { active: boolean }) {
             <ul className="place-spots">
               {open.spots.map((s, i) => (
                 <li key={i}>
-                  <div className="place-pic">
-                    {s.image ? <img src={s.image} alt="" loading="lazy" /> : <span>{DRAFT ? "picture to come" : ""}</span>}
-                  </div>
+                  {s.image ? (
+                    <button type="button" className="place-pic" aria-label={`${s.title}: see the picture bigger`} onClick={() => setBig({ image: s.image!, title: s.title })}>
+                      <img src={s.image} alt="" loading="lazy" />
+                    </button>
+                  ) : (
+                    <div className="place-pic"><span>{DRAFT ? "picture to come" : ""}</span></div>
+                  )}
                   <p className="spot-title">{s.title}</p>
                   <p className="spot-line">{s.line}</p>
                 </li>
@@ -114,6 +120,15 @@ export function Globe({ active }: { active: boolean }) {
           </>
         )}
       </div>
+
+      {/* A picture opened big. Tap anywhere to put it away. */}
+      {big && createPortal(
+        <div className="place-big" role="dialog" aria-label={big.title} onClick={() => setBig(null)}>
+          <img src={big.image} alt={big.title} />
+          <p>{big.title}</p>
+        </div>,
+        document.body,
+      )}
     </div>
   );
 }
