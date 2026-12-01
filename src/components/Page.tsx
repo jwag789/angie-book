@@ -33,8 +33,10 @@ export function Page({ page: p, active, near }: Props) {
   if (p.feature === "songs") {
     return (
       <section className={`page has-bg has-player${active ? " active" : ""}`} id={`letter-${p.l.toLowerCase()}`}>
-        <div className="bg pl-bg" aria-hidden="true" />
-        <div className="scroll"><div className="inner"><Playlist active={active} near={near} caption={p.caption} /></div></div>
+        <div className="leaf">
+          <div className="bg pl-bg" aria-hidden="true" />
+          <div className="scroll"><div className="inner"><Playlist active={active} near={near} caption={p.caption} /></div></div>
+        </div>
       </section>
     );
   }
@@ -45,6 +47,7 @@ export function Page({ page: p, active, near }: Props) {
       id={`letter-${p.l.toLowerCase()}`}
       style={{ "--mark": `var(--${p.mark})`, ...(burst ? { "--fx-hue": fxHue } : {}), ...(p.art?.tuck ? { "--tuck": p.art.tuck } : {}), ...(p.art?.height ? { "--art-h": p.art.height } : {}) } as CSSProperties}
     >
+      <div className="leaf">
       {burst && <div className="bg" aria-hidden="true">{near && <GemBurst active={active} hue={fxHue!} />}</div>}
       {cross && <div className="bg" aria-hidden="true">{near && <CrossLight active={active} />}</div>}
       {bg && (
@@ -98,6 +101,7 @@ export function Page({ page: p, active, near }: Props) {
           {wantsNote && <Draft>your longer note for {p.l} goes here.</Draft>}
           {p.bg?.todo && <Draft>background to add: {p.bg.todo}.</Draft>}
         </div>
+      </div>
       </div>
     </section>
   );

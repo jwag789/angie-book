@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { PAGES } from "./content";
+import { PAGES, PAGE_TURN } from "./content";
 import { Page } from "./components/Page";
 import { Draft, calm } from "./components/bits";
 
@@ -24,8 +24,33 @@ export default function App() {
     const start = ids.indexOf(location.hash.slice(1));
     if (start > 0) { go(start, false); }
 
+    // Turn pages like a book: the page being left hinges on its left edge and
+    // lifts away, and the next page lies flat underneath it the whole time.
+    const turning = PAGE_TURN && !calm();
+    if (turning) el.classList.add("turns");
+    let touched: HTMLElement[] = [];
+    const turn = () => {
+      const w = Math.max(1, el.clientWidth), pos = el.scrollLeft / w;
+      const k = Math.max(0, Math.min(last, Math.floor(pos))), d = pos - k;
+      const pages = el.children as HTMLCollectionOf<HTMLElement>;
+      for (const t of touched) { t.style.zIndex = ""; const leaf = t.firstElementChild as HTMLElement; leaf.style.transform = ""; leaf.style.opacity = ""; leaf.style.removeProperty("--shade"); leaf.style.removeProperty("--under"); }
+      touched = [];
+      if (d < 0.002 || d > 0.998) return;
+      const top = pages[k], under = pages[k + 1];
+      if (!top || !under) return;
+      const a = top.firstElementChild as HTMLElement, b = under.firstElementChild as HTMLElement;
+      top.style.zIndex = "3"; under.style.zIndex = "2";
+      a.style.transform = `translateX(${d * w}px) perspective(${w * 3.2}px) rotateY(${-d * 92}deg)`;
+      a.style.opacity = d > 0.93 ? String(Math.max(0, (1 - d) / 0.07)) : "";
+      a.style.setProperty("--shade", String(Math.min(0.5, d * 0.7)));
+      b.style.transform = `translateX(${(d - 1) * w}px)`;
+      b.style.setProperty("--under", String((1 - d) * 0.42));
+      touched = [top, under];
+    };
+
     let ticking = false;
     const onScroll = () => {
+      if (turning) turn();
       if (ticking) return;
       ticking = true;
       requestAnimationFrame(() => {
@@ -57,6 +82,7 @@ export default function App() {
     <>
       <main id="book" ref={book}>
         <section className={`page cover${at === 0 ? " active" : ""}`} id="cover">
+          <div className="leaf">
           <div className="scroll">
             <div className="inner">
               <p className="for">A little book for</p>
@@ -79,6 +105,7 @@ export default function App() {
               <p className="hint">Swipe, tap Next, or pick a letter.</p>
               <Draft>dashed boxes like this one and the "maybe" tags are only for you. They come out before Angie sees it.</Draft>
             </div>
+          </div>
           </div>
         </section>
         {PAGES.map((p, i) => (

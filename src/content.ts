@@ -1,6 +1,9 @@
 /* ---------- Everything you edit lives in this file ---------- */
 
 // true shows the dashed placeholders and "maybe" tags. Set to false before Angie sees it.
+// true: pages turn like the pages of a book. false: they slide sideways as before.
+export const PAGE_TURN = true;
+
 export const DRAFT = true;
 
 // Reunion date for the countdown on the Z page, as "YYYY-MM-DD". null hides the countdown.
