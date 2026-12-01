@@ -590,3 +590,15 @@ a{color:inherit}
   .has-cross.active .inner>.verse{transition-delay:4s;transition-duration:1.4s}
   .has-cross.active .inner>.verse~.verse{transition-delay:5.6s}
 }
+
+/* G: thank-yous. Q: the question and its one answer. (Both placeholders for now.) */
+.thanks{display:flex;flex-direction:column;gap:.55rem;font-family:var(--display);font-style:italic;font-size:1.25rem;line-height:1.3;text-align:center;margin-top:.4rem}
+.thanks b{color:var(--mark);font-weight:600}
+.question{display:flex;flex-direction:column;align-items:center;gap:1rem;margin-top:.6rem;position:relative}
+.q-ask{font-family:var(--display);font-style:italic;font-size:clamp(1.7rem,8vw,2.3rem);line-height:1.15}
+.q-yes{border:0;border-radius:99px;padding:.9rem 3.2rem;background:var(--ruby);color:#fff;font-family:var(--display);font-style:italic;font-weight:600;font-size:1.7rem;cursor:pointer;box-shadow:0 10px 24px -8px rgba(158,27,50,.6);transition:transform .15s}
+.q-yes:active{transform:scale(.94)}
+.q-after{font-size:1rem;color:var(--ink-soft);animation:big-in .8s ease-out}
+.q-hearts{position:absolute;left:50%;top:4.6rem;pointer-events:none}
+.q-hearts i{position:absolute;font-style:normal;font-size:1.5rem;color:var(--ruby);opacity:0;animation:q-heart 1.5s ease-out var(--d) forwards}
+@keyframes q-heart{0%{opacity:0;transform:translate(-50%,0) scale(.4)}15%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),-11rem) scale(1.2)}}

@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { CALL, JOKES, LETTER, REUNION } from "../content";
+import { useEffect, useState, type CSSProperties } from "react";
+import { CALL, GRACIAS, JOKES, LETTER, QUESTION, REUNION } from "../content";
 import { Draft, Loop } from "./bits";
 
 export function Call({ active }: { active: boolean }) {
@@ -87,5 +87,30 @@ export function Zero() {
       {count}
       <p className="signoff">From A to Z, yours.<br />Justin</p>
     </>
+  );
+}
+
+/** G: a short list of thank-yous. */
+export function Thanks() {
+  if (!GRACIAS.length) return <Draft>your thank-yous go here, one per line.</Draft>;
+  return <ul className="thanks">{GRACIAS.map((g, i) => <li key={i}><b>Gracias</b> {g}</li>)}</ul>;
+}
+
+/** Q: the question, with one answer to press. Pressing it again sends up more hearts. */
+export function Question() {
+  const [said, setSaid] = useState(0);
+  return (
+    <div className="question">
+      <p className="q-ask">{QUESTION.ask}</p>
+      <button type="button" className="q-yes" onClick={() => setSaid((n) => n + 1)}>{QUESTION.answer}</button>
+      {said > 0 && (
+        <>
+          <span key={said} className="q-hearts" aria-hidden="true">
+            {Array.from({ length: 9 }, (_, i) => <i key={i} style={{ "--x": `${(i - 4) * 1.5}rem`, "--d": `${(i % 3) * 0.12}s` } as CSSProperties}>♥</i>)}
+          </span>
+          <p className="q-after">{QUESTION.after}</p>
+        </>
+      )}
+    </div>
   );
 }

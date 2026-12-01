@@ -72,6 +72,18 @@ export const VERSES: { text: string; from: string }[] = [
   { text: "Husbands, love your wives, just as Christ loved the church and gave himself up for her.", from: "Ephesians 5:25" },
 ];
 
+// G page. One thank-you per line; each is shown after the word "Gracias".
+// PLACEHOLDERS: swap these for your own.
+export const GRACIAS: string[] = [
+  "por nuestra familia.",
+  "por tu paciencia conmigo.",
+  "por hacer de cualquier lugar un hogar.",
+  "por decir que sí.",
+];
+
+// Q page. She taps the answer and the line under it appears.
+export const QUESTION = { ask: "Will you marry me?", answer: "Yes", after: "Still the best yes of my life." };
+
 // L page. One joke per line.
 export const JOKES: string[] = [];
 
@@ -115,7 +127,7 @@ export interface PageData {
   note?: string;              // a longer personal note, shown under the caption. "" means none, on purpose.
   also?: [string, string];
   maybe?: boolean;
-  feature?: "gem-emerald" | "gem-ruby" | "kingdom" | "cross" | "three" | "obleas" | "songs" | "call" | "map" | "jokes" | "letter" | "zero";
+  feature?: "gem-emerald" | "gem-ruby" | "kingdom" | "cross" | "three" | "obleas" | "songs" | "call" | "map" | "jokes" | "letter" | "zero" | "thanks" | "question";
   bg?: Bg;
   // A picture at the top of a paper page. position picks which part stays in frame.
   // whole: show the entire picture instead of cropping it to fill the space.
@@ -150,7 +162,7 @@ export const PAGES: PageData[] = [
     // The earlier photo version: image "https://upload.wikimedia.org/wikipedia/commons/2/2e/Flamingo_South_Beach_apartments.jpg"
     bg: { image: "media/flamingo-point.jpg", video: "media/flamingo-point.mp4", position: "center", text: "top", stamp: ["Miami Beach", "2026"] },
   },
-  { l: "G", word: "Growing old", mark: "emerald", caption: "With you, for the long run.", maybe: true },
+  { l: "G", word: "Gracias", mark: "emerald", caption: "For all of it. Every day.", note: "", maybe: true, feature: "thanks" },
   {
     l: "H", word: "Honey", mark: "gold", caption: "What we always call each other.",
     art: { image: "media/honey-bears.webp", alt: "Two bears on a candlelit date, noses touching, stuck together with honey, while a grumpy bee waiter brings the bill", position: "center 100%" },
@@ -164,7 +176,7 @@ export const PAGES: PageData[] = [
     art: { image: "media/jackie-2.jpg", alt: "A cartoon of baby Jackie in a pink outfit with a little ponytail and bow, sitting on the rug clapping and laughing", position: "center", height: "67vh" },
   },
   { l: "K", word: "Kingdom", mark: "kingdom", feature: "kingdom", caption: "Everything I build carries this name, and all of it is for you and the kids." },
-  { l: "L", word: "Laughing", mark: "rose", caption: "Our jokes, with no explanations.", maybe: true, feature: "jokes" },
+  { l: "L", word: "Laughter", mark: "rose", caption: "Nobody makes me laugh like you do.", maybe: true, feature: "jokes" },
   {
     l: "M", word: "Miami", mark: "rose", caption: "Where we first said I love you, and hopefully home soon.", note: "",
     bg: { image: "media/place-miami.jpg", video: "media/place-miami.mp4", position: "center", text: "top" },
@@ -178,7 +190,7 @@ export const PAGES: PageData[] = [
     l: "P", word: "Paris", mark: "ink", caption: "For next year's birthday. A promise, in writing.", note: "",
     bg: { image: "media/place-paris.jpg", video: "media/place-paris.mp4", position: "center", text: "top" },
   },
-  { l: "Q", word: "Queen", mark: "gold", caption: "Every kingdom has one.", maybe: true },
+  { l: "Q", word: "Question", mark: "ruby", caption: "The best one I ever asked.", note: "", maybe: true, feature: "question" },
   { l: "R", word: "Ruby", mark: "ruby", caption: "Your birthstone, and the ring I proposed with.", feature: "gem-ruby" },
   { l: "S", word: "Songs", mark: "emerald", caption: "Our first dance, and the ones we keep coming back to.", feature: "songs" },
   { l: "T", word: "Three Little Words", mark: "rose", caption: "The show that is always on in our house", note: "", feature: "three" },

@@ -5,7 +5,7 @@ import { GemBurst } from "./GemBurst";
 import { KingdomHeart } from "./KingdomHeart";
 import { ObleaGame } from "./ObleaGame";
 import { CrossLight } from "./CrossLight";
-import { Call, Jokes, Letter, Zero } from "./features";
+import { Call, Jokes, Letter, Question, Thanks, Zero } from "./features";
 import { Globe } from "./Globe";
 import { Playlist } from "./Playlist";
 import { KidsTV, ThreeBlocks } from "./ThreeWords";
@@ -91,6 +91,8 @@ export function Page({ page: p, active, near }: Props) {
           ))}
           {p.feature === "three" && <ThreeBlocks active={active} />}
           {p.feature === "jokes" && <Jokes />}
+          {p.feature === "thanks" && <Thanks />}
+          {p.feature === "question" && <Question />}
           {p.feature === "letter" && <Letter />}
           {p.feature === "zero" && <Zero />}
           {wantsNote && <Draft>your longer note for {p.l} goes here.</Draft>}
