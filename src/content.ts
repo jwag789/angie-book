@@ -28,6 +28,44 @@ export const SONGS: Song[] = [
   },
 ];
 
+// T page. video is the show's theme song on YouTube. lead sits above the three blocks,
+// words are what the blocks spell when tapped, after shows once all three are turned.
+export const THREE = {
+  video: "0DE7mEBFyLk",
+  lead: "My three little words for you are",
+  words: ["I", "love", "you"],
+  after: "Always.",
+};
+
+// X page. Every place on the globe, and the spots that are ours in each one.
+// image: a picture for that spot, e.g. "media/binc.jpg". Leave it off and the card shows an empty frame.
+export interface Place {
+  id: string; name: string; lon: number; lat: number;
+  label?: "left";            // put the name to the left of the X instead of the right
+  soon?: boolean;            // somewhere we have not been yet
+  spots: { title: string; line: string; image?: string }[];
+}
+export const PLACES: Place[] = [
+  { id: "nyc", name: "New York", lon: -73.97, lat: 40.75, label: "left", spots: [
+    { title: "The Binc", line: "Our first date." },
+    { title: "Wagner Cove", line: "Where I asked, and you said yes." },
+    { title: "Brooklyn", line: "Our first home, and where our family started." },
+  ] },
+  { id: "miami", name: "Miami", lon: -80.14, lat: 25.79, label: "left", spots: [
+    { title: "Miami", line: "Where we first said I love you." },
+    { title: "Flamingo Point", line: "Our month by the bay." },
+  ] },
+  { id: "colombia", name: "Colombia", lon: -74.2, lat: 4.9, label: "left", spots: [
+    { title: "Hacienda La Victoria", line: "Subachoque, where we said I do." },
+    { title: "Usaquén", line: "Our lunch dates." },
+  ] },
+  { id: "paris", name: "Paris", lon: 2.35, lat: 48.86, soon: true, spots: [
+    { title: "Paris", line: "Next year's birthday. A promise." },
+  ] },
+];
+// The lines drawn between places, in the order they appear.
+export const ROUTES: [string, string][] = [["nyc", "miami"], ["nyc", "colombia"], ["nyc", "paris"]];
+
 // L page. One joke per line.
 export const JOKES: string[] = [];
 
@@ -59,6 +97,8 @@ export interface Bg {
   credit?: string;
   creditUrl?: string;
   todo?: string;      // a background still to find; shows as a draft note
+  text?: "top";       // put the letter and words at the top of the picture (over sky) instead of the bottom
+  stamp?: [string, string]; // a small postmark in the corner: [place, date]
 }
 
 export interface PageData {
@@ -69,32 +109,27 @@ export interface PageData {
   note?: string;              // a longer personal note, shown under the caption. "" means none, on purpose.
   also?: [string, string];
   maybe?: boolean;
-  feature?: "gem-emerald" | "gem-ruby" | "kingdom" | "cross" | "obleas" | "songs" | "call" | "map" | "jokes" | "letter" | "zero";
+  feature?: "gem-emerald" | "gem-ruby" | "kingdom" | "cross" | "three" | "obleas" | "songs" | "call" | "map" | "jokes" | "letter" | "zero";
   bg?: Bg;
   // A picture at the top of a paper page. position picks which part stays in frame.
   // whole: show the entire picture instead of cropping it to fill the space.
   // nudge: slide the picture sideways, as a share of its width ("-11%" moves it left).
-  art?: { image: string; alt: string; position?: string; whole?: boolean; nudge?: string; tuck?: string; height?: string };
+  art?: { image: string; alt: string; position?: string; whole?: boolean; nudge?: string; tuck?: string; height?: string; video?: string };
+  // video: a short looping clip of the same picture. The image shows first and for anyone with motion turned off.
   // height: make the picture taller than usual, e.g. "60vh" (60% of the screen). The sides get cropped to fit.
   // tuck: how far the letter steps up into the picture ("-1rem" is a little, "-3.4rem" is the usual).
 }
-
-const unsplash = (id: string, w = 1400) =>
-  `https://images.unsplash.com/${id}?w=${w}&q=72&auto=format&fit=crop`;
 
 export const PAGES: PageData[] = [
   {
     l: "A", word: "Angie", mark: "ruby", caption: "It all starts with you.",
     note: "Angelica Maria. You have been the best gift of my entire life. Thank you for being such a special wife, mother to our children, and best friend.",
-    art: { image: "media/selfie-date-night.jpg", alt: "A cartoon of Angie and Justin taking a date-night selfie, Angie smiling and Justin kissing her cheek while she shows off her ruby ring", position: "center" },
+    art: { image: "media/selfie-date-night.jpg", video: "media/selfie-loop.mp4", alt: "A cartoon of Angie and Justin taking a date-night selfie, Angie smiling and Justin kissing her cheek while she shows off her ruby ring", position: "center" },
   },
   {
     l: "B", word: "Brooklyn", mark: "ink", caption: "From the *B*inc, to our family home",
     note: "Little did I know, when I was an Upper East Side boy, dating a Brooklyn girl, that we would soon end up married and starting our family here. From Dumbo dates to Chino walks, this city will always be special to us.",
-    bg: {
-      image: unsplash("photo-1476837754190-8036496cea40"), position: "center 30%",
-      credit: "Francesca Saraco / Unsplash", creditUrl: "https://unsplash.com/photos/fC9ydjoOOHA",
-    },
+    bg: { image: "media/place-brooklyn.jpg", video: "media/place-brooklyn.mp4", position: "center", text: "top" },
   },
   {
     l: "C", word: "Cappuccino", mark: "gold", caption: "Our first baby",
@@ -103,11 +138,11 @@ export const PAGES: PageData[] = [
   },
   { l: "D", word: "Dios", mark: "gold", feature: "cross", caption: "The foundation under all of it." },
   { l: "E", word: "Emeralds", mark: "emerald", caption: "Colombia's gem, and the ring coming this Christmas.", feature: "gem-emerald" },
-  { l: "F", word: "Flamingo Point", mark: "rose", caption: "Our month in Miami this year.", 
-    bg: {
-      image: "https://upload.wikimedia.org/wikipedia/commons/2/2e/Flamingo_South_Beach_apartments.jpg", position: "center",
-      credit: "Christopher Todd / Wikimedia Commons", creditUrl: "https://commons.wikimedia.org/wiki/File:Flamingo_South_Beach_apartments.jpg",
-    },
+  {
+    l: "F", word: "Flamingo Point", mark: "rose", caption: "Our month in Miami this year.", note: "",
+    // TEST of a livelier place page: an illustration of us there, gently moving, with the words up in the sky.
+    // The earlier photo version: image "https://upload.wikimedia.org/wikipedia/commons/2/2e/Flamingo_South_Beach_apartments.jpg"
+    bg: { image: "media/flamingo-point.jpg", video: "media/flamingo-point.mp4", position: "center", text: "top", stamp: ["Miami Beach", "2026"] },
   },
   { l: "G", word: "Growing old", mark: "emerald", caption: "With you, for the long run.", maybe: true },
   {
@@ -116,7 +151,7 @@ export const PAGES: PageData[] = [
   },
   {
     l: "I", word: "I do", mark: "ruby", caption: "And I choose you every day", note: "",
-    art: { image: "media/wedding-2.jpg", alt: "A cartoon of Angie and Justin on their wedding day at the hacienda, holding hands and laughing as Justin is about to break the glass, with the pastor smiling behind them", position: "center", tuck: "-0.9rem", height: "60vh" },
+    art: { image: "media/wedding-2.jpg", video: "media/wedding-loop.mp4", alt: "A cartoon of Angie and Justin on their wedding day at the hacienda, holding hands and laughing as Justin is about to break the glass, with the pastor smiling behind them", position: "center", tuck: "-0.9rem", height: "60vh" },
   },
   {
     l: "J", word: "Jackie", mark: "rose", caption: "Our daughter.",
@@ -124,41 +159,33 @@ export const PAGES: PageData[] = [
   },
   { l: "K", word: "Kingdom", mark: "kingdom", feature: "kingdom", caption: "Everything I build carries this name, and all of it is for you and the kids." },
   { l: "L", word: "Laughing", mark: "rose", caption: "Our jokes, with no explanations.", maybe: true, feature: "jokes" },
-  { l: "M", word: "Miami", mark: "rose", caption: "Where we first said I love you, and hopefully home soon.", 
-    bg: {
-      image: unsplash("photo-1521245585918-35fd32bf376f"), position: "center",
-      credit: "Guzmán Barquín / Unsplash", creditUrl: "https://unsplash.com/photos/C9XgrB8hqBI",
-    },
+  {
+    l: "M", word: "Miami", mark: "rose", caption: "Where we first said I love you, and hopefully home soon.", note: "",
+    bg: { image: "media/place-miami.jpg", video: "media/place-miami.mp4", position: "center", text: "top" },
   },
   {
     l: "N", word: "Noah", mark: "emerald", caption: "Our son.",
     art: { image: "media/noah-3.jpg", alt: "A cartoon of Noah, a curly-haired toddler in a fire truck shirt, sprinting through the living room with his arms out and a huge smile while Mama and Papa chase him", position: "center", height: "67vh" },
   },
   { l: "O", word: "Obleas", mark: "gold", feature: "obleas", caption: "The dessert we shared in Colombia." },
-  { l: "P", word: "Paris", mark: "ink", caption: "For next year's birthday. A promise, in writing.", also: ["Promise", "the other P"], 
-    bg: {
-      image: unsplash("photo-1549144511-f099e773c147"), position: "center",
-      credit: "cyril mzn / Unsplash", creditUrl: "https://unsplash.com/photos/WSvth_lwCi0",
-    },
+  {
+    l: "P", word: "Paris", mark: "ink", caption: "For next year's birthday. A promise, in writing.", note: "",
+    bg: { image: "media/place-paris.jpg", video: "media/place-paris.mp4", position: "center", text: "top" },
   },
   { l: "Q", word: "Queen", mark: "gold", caption: "Every kingdom has one.", maybe: true },
   { l: "R", word: "Ruby", mark: "ruby", caption: "Your birthstone, and the ring I proposed with.", feature: "gem-ruby" },
   { l: "S", word: "Songs", mark: "emerald", caption: "Our first dance, and the ones we keep coming back to.", feature: "songs" },
-  { l: "T", word: "Three Little Words", mark: "rose", caption: "The kids' channel we play for Noah, always stuck in our heads. My three little words for you: I love you." },
-  { l: "U", word: "Usaquén", mark: "emerald", caption: "Where we had all our dates on this last stay in Colombia.", 
-    bg: {
-      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2e/Bogot%C3%A1_iglesia_de_Usaqu%C3%A9n.JPG/1920px-Bogot%C3%A1_iglesia_de_Usaqu%C3%A9n.JPG", position: "center",
-      credit: "Felipe Restrepo Acosta, CC BY-SA 4.0", creditUrl: "https://commons.wikimedia.org/wiki/File:Bogot%C3%A1_iglesia_de_Usaqu%C3%A9n.JPG",
-    },
+  { l: "T", word: "Three Little Words", mark: "rose", caption: "The show that is always on in our house", note: "", feature: "three" },
+  {
+    l: "U", word: "Usaquén", mark: "emerald", caption: "Where we had all our lunch dates on this last stay in Colombia.", note: "",
+    bg: { image: "media/place-usaquen.jpg", video: "media/place-usaquen-2.mp4", position: "center", text: "top" },
   },
   { l: "V", word: "Video calls", mark: "rose", note: "", feature: "call" },
-  { l: "W", word: "Wagner Cove", mark: "emerald", caption: "The corner of Central Park where I proposed. Now there are two little Wagners.", 
-    bg: {
-      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3d/Compositional_Study_of_Wagner_Cove.jpg/1920px-Compositional_Study_of_Wagner_Cove.jpg", position: "77% center",
-      credit: "SavidgeMichael, CC BY 4.0", creditUrl: "https://commons.wikimedia.org/wiki/File:Compositional_Study_of_Wagner_Cove.jpg",
-    },
+  {
+    l: "W", word: "Wagner Cove", mark: "emerald", caption: "The corner of Central Park where I proposed. Now there are two little Wagners.", note: "",
+    bg: { image: "media/place-wagner.jpg", video: "media/place-wagner.mp4", position: "32% center", text: "top" },
   },
-  { l: "X", word: "X marks the spot", mark: "ink", caption: "Every place that's ours.", maybe: true, feature: "map" },
+  { l: "X", word: "X marks the spot", mark: "ink", caption: "Every place that's ours. Tap an X.", note: "", feature: "map" },
   { l: "Y", word: "You", mark: "ruby", feature: "letter" },
   { l: "Z", word: "Zero", mark: "gold", caption: "The kilometers between us, soon.", feature: "zero" },
 ];

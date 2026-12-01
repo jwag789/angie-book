@@ -5,8 +5,10 @@ import { GemBurst } from "./GemBurst";
 import { KingdomHeart } from "./KingdomHeart";
 import { ObleaGame } from "./ObleaGame";
 import { CrossLight } from "./CrossLight";
-import { Call, Jokes, Letter, PlacesMap, Zero } from "./features";
+import { Call, Jokes, Letter, Zero } from "./features";
+import { Globe } from "./Globe";
 import { Playlist } from "./Playlist";
+import { KidsTV, ThreeBlocks } from "./ThreeWords";
 
 // "the *B*inc" -> the B set apart as its own little initial.
 const marked = (text: string) =>
@@ -39,7 +41,7 @@ export function Page({ page: p, active, near }: Props) {
 
   return (
     <section
-      className={`page${bg || burst || cross ? " has-bg" : ""}${burst || cross ? " has-fx" : ""}${cross ? " has-cross" : ""}${p.feature === "kingdom" ? " has-art slow" : p.feature === "obleas" || p.feature === "call" || p.art ? " has-art" : ""}${active ? " active" : ""}`}
+      className={`page${bg || burst || cross ? " has-bg" : ""}${burst || cross ? " has-fx" : ""}${cross ? " has-cross" : ""}${p.feature === "kingdom" ? " has-art slow" : p.feature === "obleas" || p.feature === "call" || p.feature === "three" || p.feature === "map" || p.art ? " has-art" : ""}${bg?.text === "top" ? " text-top" : ""}${active ? " active" : ""}`}
       id={`letter-${p.l.toLowerCase()}`}
       style={{ "--mark": `var(--${p.mark})`, ...(burst ? { "--fx-hue": fxHue } : {}), ...(p.art?.tuck ? { "--tuck": p.art.tuck } : {}), ...(p.art?.height ? { "--art-h": p.art.height } : {}) } as CSSProperties}
     >
@@ -53,15 +55,20 @@ export function Page({ page: p, active, near }: Props) {
               : <img src={bg.image} alt="" decoding="async" style={pos} />)}
           </div>
           {bg.credit && <a className="credit" href={bg.creditUrl} target="_blank" rel="noopener">Photo: {bg.credit}</a>}
+          {bg.stamp && <div className="stamp" aria-hidden="true"><b>{bg.stamp[0]}</b><span>{bg.stamp[1]}</span></div>}
         </>
       )}
       <div className="scroll">
         <div className="inner">
           {p.art && (
-            <figure className={`art${p.art.whole ? " whole" : ""}`}>
-              <img src={p.art.image} alt={p.art.alt} decoding="async" style={{ objectPosition: p.art.position, transform: p.art.nudge ? `translateX(${p.art.nudge})` : undefined }} />
+            <figure className={`art${p.art.whole ? " whole" : ""}`} role={p.art.video ? "img" : undefined} aria-label={p.art.video ? p.art.alt : undefined}>
+              {p.art.video && near
+                ? <Loop src={p.art.video} poster={p.art.image} active={active} style={{ objectPosition: p.art.position }} />
+                : <img src={p.art.image} alt={p.art.alt} decoding="async" style={{ objectPosition: p.art.position, transform: p.art.nudge ? `translateX(${p.art.nudge})` : undefined }} />}
             </figure>
           )}
+          {p.feature === "map" && <Globe active={active} />}
+          {p.feature === "three" && <KidsTV active={active} near={near} />}
           {p.feature === "call" && <Call active={active} />}
           {p.feature === "kingdom" && <KingdomHeart />}
           {p.feature === "obleas" && <ObleaGame />}
@@ -76,7 +83,7 @@ export function Page({ page: p, active, near }: Props) {
           {p.feature === "zero" && <div className="zero">0<span>km</span></div>}
           {p.caption && <p className="caption">{marked(p.caption)}</p>}
           {p.note && <p className="note">{p.note}</p>}
-          {p.feature === "map" && <PlacesMap />}
+          {p.feature === "three" && <ThreeBlocks active={active} />}
           {p.feature === "jokes" && <Jokes />}
           {p.feature === "letter" && <Letter />}
           {p.feature === "zero" && <Zero />}

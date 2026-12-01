@@ -59,31 +59,6 @@ export function Call({ active }: { active: boolean }) {
   );
 }
 
-export function PlacesMap() {
-  const X = ({ cx, cy }: { cx: number; cy: number }) => (
-    <path d={`M${cx - 6} ${cy - 6}l12 12M${cx + 6} ${cy - 6}l-12 12`} stroke="#9e1b32" strokeWidth="3.2" strokeLinecap="round" />
-  );
-  const grid = [];
-  for (let i = 40; i < 320; i += 40) grid.push(<path key={`v${i}`} d={`M${i} 0v300`} />);
-  for (let i = 40; i < 300; i += 40) grid.push(<path key={`h${i}`} d={`M0 ${i}h320`} />);
-  return (
-    <svg className="map" viewBox="0 0 320 300" role="img" aria-label="A map marking Wagner Cove, Brooklyn, Miami, Usaquén and Paris">
-      <g stroke="#1d1b18" strokeOpacity=".14" strokeWidth="1" fill="none">{grid}</g>
-      <path d="M118 92L92 172 128 258" fill="none" stroke="#1d1b18" strokeWidth="1.6" strokeDasharray="2 6" strokeLinecap="round" />
-      <path d="M118 92Q190 30 262 58" fill="none" stroke="#1d1b18" strokeOpacity=".55" strokeWidth="1.6" strokeDasharray="2 6" strokeLinecap="round" />
-      <X cx={110} cy={84} /><X cx={128} cy={102} /><X cx={92} cy={172} /><X cx={128} cy={258} /><X cx={262} cy={58} />
-      <text x="98" y="80" textAnchor="end">Wagner Cove</text>
-      <text x="142" y="108">Brooklyn</text>
-      <text x="80" y="176" textAnchor="end">Miami</text>
-      <text x="142" y="262">Usaquén</text>
-      <text x="262" y="82" textAnchor="middle">Paris</text>
-      <text className="soon" x="262" y="96" textAnchor="middle">coming soon</text>
-      <g transform="translate(286 262)" stroke="#1d1b18" strokeWidth="1.6" fill="none"><path d="M0 14V-14M-5 -8L0 -14 5 -8" /></g>
-      <text x="286" y="290" textAnchor="middle">N</text>
-    </svg>
-  );
-}
-
 export function Jokes() {
   if (!JOKES.length) return <Draft>our jokes go here, one per line.</Draft>;
   return <ul className="jokes">{JOKES.map((j, i) => <li key={i}>{j}</li>)}</ul>;

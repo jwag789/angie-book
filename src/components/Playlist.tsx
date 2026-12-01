@@ -14,7 +14,7 @@ declare global {
 }
 
 let apiPromise: Promise<void> | null = null;
-function loadApi() {
+export function loadApi() {
   apiPromise ??= new Promise<void>((resolve) => {
     if (window.YT?.Player) return resolve();
     const prev = window.onYouTubeIframeAPIReady;
