@@ -563,3 +563,6 @@ a{color:inherit}
 /* O: no big letter here. Next to the game it read as a score of zero. */
 .inner:has(>.oblea-game) .glyph-row{display:none}
 .oblea-stage{max-height:62vh;width:calc(100% + 4rem);margin:0 -2rem}
+/* O: the letter is back, small, so it reads as the page's initial and not a score. */
+.inner:has(>.oblea-game) .glyph-row{display:flex;margin-top:-.4rem}
+.inner:has(>.oblea-game) .glyph{font-size:clamp(3.4rem,17vw,5rem);line-height:.9;padding-bottom:0}
