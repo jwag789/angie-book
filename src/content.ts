@@ -66,7 +66,7 @@ export const PLACES: Place[] = [
   { id: "colombia", name: "Colombia", lon: -74.2, lat: 4.9, label: "left", spots: [
     { title: "Hacienda La Victoria", line: "Subachoque, where we said I do.", image: "media/x-hacienda.jpg" },
     { title: "Usaquén", line: "Our lunch dates.", image: "media/x-usaquen.jpg" },
-    { title: "Cartagena", line: "Our honeymoon. Hot days, beautiful sunsets and the ocean.", image: "media/x-cartagena.svg" },
+    { title: "Cartagena", line: "Our honeymoon. Hot days, beautiful sunsets and the ocean.", image: "media/x-cartagena.jpg" },
   ] },
   { id: "paris", name: "Paris", lon: 2.35, lat: 48.86, soon: true, spots: [
     { title: "Paris", line: "Next year's birthday. A promise.", image: "media/x-paris-2.jpg" },
