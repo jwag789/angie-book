@@ -134,7 +134,7 @@ export const PAGES: PageData[] = [
   {
     l: "C", word: "Cappuccino", mark: "gold", caption: "Our first baby",
     note: "Thank you for bringing this sweet boy into our family. Cappuccino was with you before any of us. This honey loves pup cups and hates skateboards, and we love him!",
-    art: { image: "media/cappuccino.webp", alt: "Cappuccino the cream mini goldendoodle hugging a pup cup, whipped cream on his nose, glaring at a skateboard", whole: true, nudge: "-4%" },
+    art: { image: "media/cappuccino-pupcup.jpg", video: "media/cappuccino-pupcup.mp4", alt: "Cappuccino the cream mini goldendoodle blissfully licking a pup cup, whipped cream on his nose, tail wagging", position: "center" },
   },
   { l: "D", word: "Dios", mark: "gold", feature: "cross", caption: "The foundation under all of it." },
   { l: "E", word: "Emeralds", mark: "emerald", caption: "Colombia's gem, and the ring coming this Christmas.", feature: "gem-emerald" },
