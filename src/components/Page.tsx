@@ -1,11 +1,11 @@
-import type { CSSProperties } from "react";
-import { DRAFT, VERSES, type PageData } from "../content";
-import { Draft, Loop } from "./bits";
+import { useRef, type CSSProperties } from "react";
+import { VERSES, type PageData } from "../content";
+import { Draft, Loop, useFit } from "./bits";
 import { GemBurst } from "./GemBurst";
 import { KingdomHeart } from "./KingdomHeart";
 import { ObleaGame } from "./ObleaGame";
 import { CrossLight } from "./CrossLight";
-import { Call, Jokes, Letter, Question, Thanks, Zero } from "./features";
+import { Bee, Call, Jokes, Letter, Question, Thanks, Zero } from "./features";
 import { Globe } from "./Globe";
 import { Playlist } from "./Playlist";
 import { KidsTV, ThreeBlocks } from "./ThreeWords";
@@ -21,6 +21,8 @@ interface Props {
 }
 
 export function Page({ page: p, active, near }: Props) {
+  const el = useRef<HTMLElement>(null);
+  useFit(el);
   const bg = p.bg && (p.bg.image || p.bg.video) ? p.bg : null;
   const pos = bg?.position ? { objectPosition: bg.position } : undefined;
   // The two stones: emerald green and ruby red.
@@ -32,7 +34,7 @@ export function Page({ page: p, active, near }: Props) {
   // S is its own screen: a playlist in a music app.
   if (p.feature === "songs") {
     return (
-      <section className={`page has-bg has-player${active ? " active" : ""}`} id={`letter-${p.l.toLowerCase()}`}>
+      <section ref={el} className={`page has-bg has-player${active ? " active" : ""}`} id={`letter-${p.l.toLowerCase()}`}>
         <div className="leaf">
           <div className="bg pl-bg" aria-hidden="true" />
           <div className="scroll"><div className="inner"><Playlist active={active} near={near} caption={p.caption} /></div></div>
@@ -43,7 +45,8 @@ export function Page({ page: p, active, near }: Props) {
 
   return (
     <section
-      className={`page${bg || burst || cross ? " has-bg" : ""}${burst || cross ? " has-fx" : ""}${cross ? " has-cross" : ""}${p.feature === "kingdom" ? " has-art slow" : p.feature === "obleas" || p.feature === "call" || p.feature === "three" || p.feature === "map" || p.art ? " has-art" : ""}${bg?.text === "top" ? " text-top" : ""}${active ? " active" : ""}`}
+      ref={el}
+      className={`page${bg || burst || cross ? " has-bg" : ""}${burst || cross ? " has-fx" : ""}${cross ? " has-cross" : ""}${p.feature === "kingdom" ? " has-art slow" : p.feature === "obleas" || p.feature === "call" || p.feature === "three" || p.feature === "map" || p.art ? " has-art" : ""}${bg?.text === "top" ? " text-top" : ""}${p.feature ? ` is-${p.feature}` : ""}${active ? " active" : ""}`}
       id={`letter-${p.l.toLowerCase()}`}
       style={{ "--mark": `var(--${p.mark})`, ...(burst ? { "--fx-hue": fxHue } : {}), ...(p.art?.tuck ? { "--tuck": p.art.tuck } : {}), ...(p.art?.height ? { "--art-h": p.art.height } : {}) } as CSSProperties}
     >
@@ -68,6 +71,7 @@ export function Page({ page: p, active, near }: Props) {
               {p.art.video && near
                 ? <Loop src={p.art.video} poster={p.art.image} active={active} style={{ objectPosition: p.art.position }} />
                 : <img src={p.art.image} alt={p.art.alt} decoding="async" style={{ objectPosition: p.art.position, transform: p.art.nudge ? `translateX(${p.art.nudge})` : undefined }} />}
+              {p.art.bee && <Bee active={active} />}
             </figure>
           )}
           {p.feature === "map" && <Globe active={active} />}
@@ -75,13 +79,21 @@ export function Page({ page: p, active, near }: Props) {
           {p.feature === "call" && <Call active={active} />}
           {p.feature === "kingdom" && <KingdomHeart />}
           {p.feature === "obleas" && <ObleaGame />}
-          <div className="glyph-row">
-            <div className="glyph" aria-hidden="true">{p.l}</div>
-          </div>
-          <div className="word-row">
-            <h2 className="word"><span className="vh">{p.l} is for </span>{p.word}</h2>
-            {p.maybe && DRAFT && <span className="maybe">maybe</span>}
-          </div>
+          {p.feature === "letter" ? (
+            // Y: the page is a letter, so its initial is simply the first letter of the word.
+            <div className="word-row">
+              <h2 className="word initial" aria-label={`${p.l} is for ${p.word}`}><b aria-hidden="true">{p.word[0]}</b><span aria-hidden="true">{p.word.slice(1)}</span></h2>
+            </div>
+          ) : (
+            <>
+              <div className="glyph-row">
+                <div className="glyph" aria-hidden="true">{p.l}</div>
+              </div>
+              <div className="word-row">
+                <h2 className="word"><span className="vh">{p.l} is for </span>{p.word}</h2>
+              </div>
+            </>
+          )}
           {p.also && <p className="also"><b>Also</b>{p.also[0]}, {p.also[1]}</p>}
           {p.feature === "zero" && <div className="zero">0<span>km</span></div>}
           {p.caption && <p className="caption">{marked(p.caption)}</p>}

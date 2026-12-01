@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
-import { PAGES, PAGE_TURN } from "./content";
+import { COVER, PAGES, PAGE_TURN } from "./content";
 import { Page } from "./components/Page";
-import { Draft, calm } from "./components/bits";
+import { calm, useFit } from "./components/bits";
 
 const ids = ["cover", ...PAGES.map((p) => `letter-${p.l.toLowerCase()}`)];
 
 export default function App() {
   const book = useRef<HTMLElement>(null);
+  const cover = useRef<HTMLElement>(null);
+  useFit(cover);
   const [at, setAt] = useState(0);
   const atRef = useRef(0);
   const last = ids.length - 1;
@@ -81,29 +83,27 @@ export default function App() {
   return (
     <>
       <main id="book" ref={book}>
-        <section className={`page cover${at === 0 ? " active" : ""}`} id="cover">
+        <section ref={cover} className={`page cover${at === 0 ? " active" : ""}`} id="cover">
           <div className="leaf">
           <div className="scroll">
             <div className="inner">
               <p className="for">A little book for</p>
               <h1>Angie</h1>
-              <p className="sub">A to Z, from Justin</p>
-              <div className="rule" />
+              <p className="sub">{COVER.lead}<span>{COVER.line}</span></p>
               <nav className="index" aria-label="All 26 letters">
                 {PAGES.map((p, i) => (
                   <a
                     key={p.l}
                     href={`#letter-${p.l.toLowerCase()}`}
                     aria-label={`${p.l} is for ${p.word}`}
-                    style={{ "--mark": `var(--${p.mark})` } as CSSProperties}
+                    style={{ "--mark": `var(--${p.mark})`, "--i": i } as CSSProperties}
                     onClick={(e) => { e.preventDefault(); go(i + 1); }}
                   >
                     {p.l}
                   </a>
                 ))}
               </nav>
-              <p className="hint">Swipe, tap Next, or pick a letter.</p>
-              <Draft>dashed boxes like this one and the "maybe" tags are only for you. They come out before Angie sees it.</Draft>
+              <p className="hint">Swipe, or pick a letter</p>
             </div>
           </div>
           </div>

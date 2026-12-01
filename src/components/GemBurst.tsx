@@ -10,6 +10,7 @@ import { calm } from "./bits";
  */
 export function GemBurst({ active, hue = 152 }: { active: boolean; hue?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const seen = useRef(false);
 
   useEffect(() => {
     const canvas = ref.current!;
@@ -262,16 +263,23 @@ export function GemBurst({ active, hue = 152 }: { active: boolean; hue?: number 
     };
     const onMove = (e: PointerEvent) => { tiltTo = ((e.clientX / window.innerWidth) - 0.5) * 3; };
 
+    // Waiting one swipe away, the stone has not arrived yet, so nothing shows before it
+    // forms. Leaving, the settled stone stays until the page is off screen.
+    const rest = () => draw(still || seen.current ? 30 : 0);
     resize();
-    const ro = new ResizeObserver(() => { resize(); if (still || !active) draw(30); });
+    const ro = new ResizeObserver(() => { resize(); if (still || !active) rest(); });
     ro.observe(canvas);
+    let clear = 0;
     if (active && !still) {
+      seen.current = true;
       raf = requestAnimationFrame(frame);
       window.addEventListener("pointermove", onMove, { passive: true });
     } else {
-      draw(30); // the settled stone
+      rest();
+      if (!still) clear = window.setTimeout(() => { seen.current = false; rest(); }, 900);
     }
     return () => {
+      clearTimeout(clear);
       cancelAnimationFrame(raf);
       ro.disconnect();
       window.removeEventListener("pointermove", onMove);

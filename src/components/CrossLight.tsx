@@ -9,6 +9,7 @@ import { calm } from "./bits";
  */
 export function CrossLight({ active }: { active: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const seen = useRef(false);
 
   useEffect(() => {
     const canvas = ref.current!;
@@ -170,12 +171,16 @@ export function CrossLight({ active }: { active: boolean }) {
       raf = requestAnimationFrame(frame);
     };
 
+    // Waiting one swipe away, the sky is empty, so nothing shows before the signs draw
+    // themselves. Leaving, the finished picture stays until the page is off screen.
+    const rest = () => draw(still || seen.current ? 40 : 0);
     resize();
-    const ro = new ResizeObserver(() => { resize(); if (still || !active) draw(40); });
+    const ro = new ResizeObserver(() => { resize(); if (still || !active) rest(); });
     ro.observe(canvas);
-    if (active && !still) raf = requestAnimationFrame(frame);
-    else draw(40);
-    return () => { cancelAnimationFrame(raf); ro.disconnect(); };
+    let clear = 0;
+    if (active && !still) { seen.current = true; raf = requestAnimationFrame(frame); }
+    else { rest(); if (!still) clear = window.setTimeout(() => { seen.current = false; rest(); }, 900); }
+    return () => { cancelAnimationFrame(raf); clearTimeout(clear); ro.disconnect(); };
   }, [active]);
 
   return <canvas ref={ref} className="gemfx" aria-hidden="true" />;

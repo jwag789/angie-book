@@ -1,6 +1,6 @@
 import { useEffect, useState, type CSSProperties } from "react";
-import { CALL, GRACIAS, JOKES, LETTER, QUIZ, QUIZ_END, REUNION } from "../content";
-import { Draft, Loop } from "./bits";
+import { BEE, CALL, GRACIAS, JOKES, LETTER, LETTER_OPEN, LETTER_SIGN, QUIZ, QUIZ_END, REUNION, SIGNOFF } from "../content";
+import { Draft, Loop, calm } from "./bits";
 
 export function Call({ active }: { active: boolean }) {
   const { her, him, kids } = CALL;
@@ -81,11 +81,11 @@ export function Jokes() {
 export function Letter() {
   return (
     <div className="letter">
-      <p className="salute">Angie,</p>
+      <p className="salute">{LETTER_OPEN}</p>
       {LETTER.length
         ? LETTER.map((p, i) => <p key={i}>{p}</p>)
         : <Draft>your letter goes here. This page has room for as many paragraphs as you want.</Draft>}
-      <p className="sign">Yours,<br />Justin</p>
+      <p className="sign">{LETTER_SIGN.map((l, i) => <span key={i}>{l}</span>)}</p>
     </div>
   );
 }
@@ -99,7 +99,7 @@ export function Zero() {
   return (
     <>
       {count}
-      <p className="signoff">From A to Z, yours.<br />Justin</p>
+      <p className="signoff">{SIGNOFF}</p>
     </>
   );
 }
@@ -185,6 +185,47 @@ export function Question() {
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * H: the grumpy bee waiter. He buzzes in with the bill, hovers over the two bears,
+ * crosses from one side to the other and grumbles a new line each time. Tap him
+ * and he loses his temper and says the next one right away.
+ */
+export function Bee({ active }: { active: boolean }) {
+  const [here, setHere] = useState(false);   // he has flown in
+  const [side, setSide] = useState(0);       // 0: left of the bears, 1: right
+  const [line, setLine] = useState(-1);      // which grumble is showing, -1 for none yet
+  const [talking, setTalking] = useState(false);
+  const [mad, setMad] = useState(0);
+  const [poke, setPoke] = useState(0);       // restarts his rounds after a tap
+
+  useEffect(() => {
+    if (!active) { setHere(false); setSide(0); setLine(-1); setTalking(false); return; }
+    setHere(true);
+    if (calm()) { setLine(0); setTalking(true); return; }
+    const timers: number[] = [];
+    const say = () => { setLine((l) => (l + 1) % BEE.length); setTalking(true); timers.push(window.setTimeout(() => setTalking(false), 3200)); };
+    if (!poke) timers.push(window.setTimeout(say, 1300));
+    const round = window.setInterval(() => { setTalking(false); setSide((s) => 1 - s); timers.push(window.setTimeout(say, 1500)); }, 6200);
+    return () => { timers.forEach(clearTimeout); clearInterval(round); };
+  }, [active, poke]);
+
+  const tap = () => {
+    setMad((m) => m + 1);
+    setLine((l) => (l + 1) % BEE.length);
+    setTalking(true);
+    setPoke((p) => p + 1);
+  };
+
+  return (
+    <div className={`bee${here ? " here" : ""}${side ? " right" : ""}`}>
+      <button type="button" className="bee-body" onClick={tap} aria-label="The bee waiter. Tap him.">
+        <span key={mad} className={`bee-buzz${mad ? " mad" : ""}`}><img src="media/honey-bee.webp" alt="" draggable={false} /></span>
+      </button>
+      {line >= 0 && <p key={line} className={`bee-says${talking ? " on" : ""}`} aria-live="polite">{BEE[line]}</p>}
     </div>
   );
 }
