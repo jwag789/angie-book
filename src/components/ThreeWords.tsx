@@ -12,6 +12,7 @@ import { loadApi } from "./Playlist";
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export function KidsTV({ active, near }: { active: boolean; near: boolean }) {
   const host = useRef<HTMLDivElement>(null);
+  const film = useRef<HTMLVideoElement>(null);  // our own copy of the clip, when THREE.file is set
   const player = useRef<any>(null);
   const ready = useRef(false);
   const wanted = useRef(false);                 // power pressed before the player finished loading
@@ -21,7 +22,7 @@ export function KidsTV({ active, near }: { active: boolean; near: boolean }) {
 
   // Build the player quietly as the page comes near, so the power button answers at once.
   useEffect(() => {
-    if (!near || player.current) return;
+    if (!near || THREE.file || player.current) return;
     let dead = false;
     loadApi().then(() => {
       if (dead || !host.current || player.current) return;
@@ -45,6 +46,12 @@ export function KidsTV({ active, near }: { active: boolean; near: boolean }) {
   const power = (next: boolean) => {
     setOn(next); wanted.current = next;
     if (!next) setShowing(false);
+    if (THREE.file) {
+      const v = film.current;
+      if (!v) return;
+      if (next) { v.currentTime = 0; v.play().catch(() => {}); } else v.pause();
+      return;
+    }
     try {
       if (next) { if (ready.current) player.current.loadVideoById({ videoId: THREE.video, startSeconds: 0 }); }
       else player.current?.stopVideo();
@@ -58,7 +65,11 @@ export function KidsTV({ active, near }: { active: boolean; near: boolean }) {
       <div className="tv">
         <div className={`tv-screen${on ? " on" : ""}${showing ? " showing" : ""}`}>
           {/* The picture. It is taller than the screen so YouTube's own title bar and logo fall outside the glass. */}
-          <div className="tv-video" aria-hidden="true"><div ref={host} /></div>
+          {THREE.file
+            ? <video ref={film} className="tv-film" src={near ? THREE.file : undefined} playsInline preload="auto" aria-hidden="true"
+                onPlaying={() => { if (wanted.current) setShowing(true); }}
+                onEnded={() => { setOn(false); setShowing(false); wanted.current = false; }} />
+            : <div className="tv-video" aria-hidden="true"><div ref={host} /></div>}
           <div className="tv-glass" aria-hidden="true"><i className="tv-standby" /></div>
         </div>
         <div className="tv-feet" aria-hidden="true"><i /><i /></div>

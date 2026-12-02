@@ -18,8 +18,13 @@ export const SIGNOFF = "From A to Z, I love you";
 // start: how many seconds in the song should begin.
 // parts: play only these stretches, in order, with a short fade between them.
 //   { from: 0, to: 20 } plays 0:00 to 0:20. Leave "to" off to play to the end.
+// file: your own recording of the song in public/media/, as "media/song-name.mp3" (or .m4a).
+//   With a file the song plays straight from the book: no YouTube, so never an ad.
+//   Without one it plays from YouTube, which sometimes puts an ad first.
+//   start and parts work the same either way, counted from the start of the file.
 export interface Song {
   title: string; artist: string; note: string; youtube: string;
+  file?: string;
   start?: number;
   parts?: { from: number; to?: number }[];
 }
@@ -38,8 +43,11 @@ export const SONGS: Song[] = [
 
 // T page. video is the show's theme song on YouTube. lead sits above the three blocks,
 // words are what the blocks spell when tapped, after shows once all three are turned.
+// file: your own copy of the clip in public/media/, as "media/three-words.mp4". With a file the TV
+// plays it straight from the book (never an ad); left empty, it plays the YouTube video.
 export const THREE = {
   video: "0DE7mEBFyLk",
+  file: "",
   lead: "My three little words for you are",
   words: ["I", "love", "you"],
   after: "Always.",
@@ -217,7 +225,7 @@ export const PAGES: PageData[] = [
   { l: "K", word: "Kingdom", mark: "kingdom", feature: "kingdom", caption: "Everything I build carries this name, and all of it is for you and the kids.", note: "" },
   { l: "L", word: "Laughter", mark: "rose", caption: "Nobody makes me laugh like you do.", feature: "jokes" },
   {
-    l: "M", word: "Miami Beach", mark: "rose", caption: "Where we first said I love you, and hopefully home soon.", note: "",
+    l: "M", word: "Miami Beach", mark: "rose", caption: "Where we first said I love you, and home soon.", note: "",
     bg: { image: "media/place-miami.jpg", video: "media/place-miami.mp4", position: "center", text: "top" },
   },
   {

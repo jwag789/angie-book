@@ -851,3 +851,7 @@ body{position:fixed;inset:0;width:100%}
 
 /* Book mode: pages are turned by the app, never dragged by hand */
 #book.turns{overflow:hidden;scroll-snap-type:none;touch-action:pan-y}
+
+/* T: our own copy of the clip fills the screen exactly (no YouTube frame to hide) */
+.tv-film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s;pointer-events:none}
+.tv-screen.showing .tv-film{opacity:1}
