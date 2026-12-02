@@ -51,11 +51,16 @@ function crunch() {
 function nomVoice() {
   // The original: the phone's own voice, all in one breath, pitched right up.
   if (!("speechSynthesis" in window)) return;
-  speechSynthesis.cancel();
+  // Cut off a nom that is still going, but never cancel an idle voice: on iPhones a
+  // cancel right before speaking can swallow the new words.
+  if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel();
+  if (speechSynthesis.paused) speechSynthesis.resume();
   const u = new SpeechSynthesisUtterance("nom a nom");
   u.pitch = 2; u.rate = 1.2; u.volume = 1;
+  held.u = u; // held on to, or the phone may drop it before it is spoken
   speechSynthesis.speak(u);
 }
+const held: { u: SpeechSynthesisUtterance | null } = { u: null };
 
 let clip: HTMLAudioElement | null = null;
 function nom() {
@@ -68,6 +73,22 @@ function nom() {
     }
     nomVoice();
   } catch { /* no sound is fine */ }
+}
+
+// A phone only lets a page speak (or play a clip) once it has done so directly inside
+// a tap. The bite's own nom comes a moment after the tap, on a timer, which does not
+// count. So the very first nom is said from the tap itself, and that opens the way
+// for all the timed ones after it.
+let voiceOpen = false, saidByTap = false;
+function openVoice() {
+  if (voiceOpen || !OBLEAS.sound) return;
+  voiceOpen = true; saidByTap = true;
+  try { ctxNow(); } catch { /* no sound is fine */ }
+  nom();
+}
+function timedNom() {
+  if (saidByTap) { saidByTap = false; return; } // the tap has just said this one
+  if (voiceOpen) nom();
 }
 
 export function ObleaGame() {
@@ -106,7 +127,7 @@ export function ObleaGame() {
     later(240, () => {
       setChomping(true);
       setBites((b) => [...b, { id: ++s.id, x, y, r, dots }]);
-      if (OBLEAS.sound) { crunch(); nom(); }
+      if (OBLEAS.sound) { crunch(); timedNom(); }
     });
     later(760, () => { setChomping(false); setFly({ ...from, instant: false }); });
     later(1020, () => {
@@ -126,7 +147,8 @@ export function ObleaGame() {
         className="oblea-stage" viewBox="-200 -205 400 410" role="button" tabIndex={0}
         aria-label="An oblea. Tap to take a bite."
         onPointerDown={(e) => { e.preventDefault(); bite(); }}
-        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); bite(); } }}
+        onClick={openVoice}
+        onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openVoice(); bite(); } }}
       >
         <defs>
           <mask id="ob-bites" maskUnits="userSpaceOnUse" x="-200" y="-205" width="400" height="410">
